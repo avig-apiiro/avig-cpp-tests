@@ -1,0 +1,20 @@
+<!-- Wt 4.15.1 wt_config.xml (only the parts that change endpoint reachability; no route definitions live here).
+     Found via -c/config, $WT_CONFIG_XML, <approot>/wt_config.xml, then /etc/wt/wt_config.xml.
+     Expected endpoints: none defined here.
+       <web-sockets>true</web-sockets>  makes WS /ws/chat reachable; with the default (false) WServer logs a warning and skips it.
+       <tracking>URL</tracking>         private resources and internal-path URLs carry ?wtd=<session id>.
+       baseURL / resourcesURL           only change generated absolute URLs and the Wt resources/ folder, not entry points. -->
+<server>
+    <application-settings location="*">
+        <session-management>
+            <shared-process>
+                <num-processes>1</num-processes>
+            </shared-process>
+            <tracking>URL</tracking>
+        </session-management>
+        <web-sockets>true</web-sockets>
+        <properties>
+            <property name="resourcesURL">resources/</property>
+        </properties>
+    </application-settings>
+</server>

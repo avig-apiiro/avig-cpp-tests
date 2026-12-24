@@ -1,0 +1,13 @@
+# Wt 4.15.1 wthttpd configuration (boost::program_options "name = value" file; path compiled in as WTHTTP_CONFIGURATION,
+# typically /etc/wt/wthttpd). Every option can also be given on the command line, e.g. --deploy-path=/app.
+#
+# Effect on routes:
+#   deploy-path  -> prefix for addEntryPoint/addResource paths that are empty or do not start with '/'
+#                   ("" -> /app, "health" -> /app/health, "embed.js" -> /app/embed.js; "/api/v1/users" is unchanged).
+#   docroot      -> STATIC MOUNTS: the part after ';' lists URL prefixes served as files from the docroot directory.
+#                   Expected: STATIC /css/*, /images/*, /favicon.ico -> files under ./web
+http-address = 0.0.0.0
+http-port = 8080
+deploy-path = /app
+docroot = ./web;/css,/images,/favicon.ico
+approot = .

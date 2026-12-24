@@ -1,0 +1,20 @@
+{
+  "version": "1.0.3",
+  "http": {"http": true, "https": false, "ui": true, "login": false},
+  "websocket": {"enable": true},
+  "api": {
+    "reboot": {"type": "action", "read_level": 3, "write_level": 7},
+    "firmware_update": {"type": "ota", "read_level": 3, "write_level": 7},
+    "leds": {
+      "type": "data",
+      "read_level": 3,
+      "write_level": 3,
+      "attributes": {
+        "led1": {"type": "bool", "value": false},
+        "led2": {"type": "bool", "value": true},
+        "led3": {"type": "bool", "value": false}
+      },
+      "value": {"led1": false, "led2": true, "led3": false}
+    }
+  }
+}

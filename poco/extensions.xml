@@ -1,0 +1,34 @@
+<!--
+  POCOPRO / macchina.io OSP bundle extensions.xml (lives in the bundle root next to META-INF/manifest.mf).
+  This file, not C++ code, is the route table for OSP Web Server bundles.
+  Expected endpoints (METHOD path -> handler):
+    GET,POST /info and /info/*   -> InfoHandlerFactory (library WebInfo)  -> InfoHandler::handleRequest / InfoWebSocketHandler (WEBSOCKET at /info/ws)
+    ANY      ^/api/legacy/.*$    -> LegacyHandlerFactory (library WebInfo) -> LegacyHandler::handleRequest   (pattern= wins over path=)
+    GET      /info/css/*         -> bundle directory "css"     (STATIC FILES)
+    GET      /sample/*           -> bundle directory "html", index.html default (STATIC FILES)
+-->
+<extensions>
+    <extension point="osp.web.server.requesthandler"
+               path="/info"
+               class="InfoHandlerFactory"
+               library="WebInfo"
+               methods="GET, POST"
+               allowSpecialization="owner"
+               description="OSP Server Information"/>
+    <extension point="osp.web.server.requesthandler"
+               pattern="^/api/legacy/.*$"
+               class="LegacyHandlerFactory"
+               library="WebInfo"
+               responseFormat="json"/>
+    <extension point="osp.web.server.directory"
+               path="/info/css"
+               resource="css"
+               allowSpecialization="none"
+               hidden="true"/>
+    <extension point="osp.web.server.directory"
+               path="/sample"
+               resource="html"
+               index="index.html"
+               allowSpecialization="none"
+               description="Sample Page"/>
+</extensions>

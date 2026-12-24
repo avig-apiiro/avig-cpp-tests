@@ -1,0 +1,52 @@
+// Drogon v1.9.14 config file, loaded with app().loadConfigFile("./config.json") (YAML equivalent also supported).
+// Drogon parses it with jsoncpp, which accepts // comments (upstream config.example.json uses them).
+//
+// Expected endpoints contributed by THIS file:
+//   GET      /me          -> UserInfoCtrl::asyncHandleHttpRequest   (simple_controllers_map; class referenced by string)
+//   STATIC   GET /docs/*  -> files under /srv/docs                  (locations[].uri_prefix)            [STATIC]
+//   STATIC   GET /*       -> files under ./public, "/" -> index.html (document_root + home_page)        [STATIC]
+//   GET,OPTIONS /metrics  -> drogon::plugin::PromExporter           (plugin-owned route, config "path", default "/metrics")
+// There is no global base path / prefix option: these keys do not rewrite routes declared in code.
+{
+    "listeners": [
+        {
+            "address": "0.0.0.0",
+            "port": 8080,
+            "https": false
+        }
+    ],
+    "app": {
+        "document_root": "./public",
+        "home_page": "index.html",
+        "use_implicit_page": true,
+        "upload_path": "uploads",
+        "locations": [
+            {
+                "uri_prefix": "/docs/",
+                "default_content_type": "text/plain",
+                "alias": "/srv/docs",
+                "is_case_sensitive": false,
+                "allow_all": true,
+                "is_recursive": true,
+                "filters": []
+            }
+        ],
+        "simple_controllers_map": [
+            {
+                "path": "/me",
+                "controller": "UserInfoCtrl",
+                "http_methods": ["get"],
+                "filters": ["LoginFilter"]
+            }
+        ]
+    },
+    "plugins": [
+        {
+            "name": "drogon::plugin::PromExporter",
+            "dependencies": [],
+            "config": {
+                "path": "/metrics"
+            }
+        }
+    ]
+}

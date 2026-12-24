@@ -1,0 +1,80 @@
+# chaotic-openapi HANDLER spec (userver v3.3). Consumed by CMake:
+#   userver_target_generate_openapi_handlers(myservice-handler-greeter_objs NAME greeter SRC_DIR src SCHEMAS api/greeter.yaml)
+# Generated component names (renderer.py component_name()):
+#   operationId present -> "handler-" + kebab(operationId)          e.g. getGreeting -> handler-get-greeting
+#   operationId absent  -> "handler-" + slug(path without {}) + "-" + method   e.g. handler-v1-users-id-avatar-get
+# Generated config.chaotic.yaml gets {path: <paths key>, method: <METHOD>} per operation; OpenAPI 3 `servers` is ignored.
+# (Swagger 2.0: path = basePath + paths key.)
+#
+# Expected endpoints:
+#   GET,HEAD  /v1/greeting           -> handlers::greeter::getgreeting::View::Handle
+#   POST      /v1/greeting           -> handlers::greeter::postgreeting::View::Handle
+#   GET,HEAD  /v1/users/{id}/avatar  -> handlers::greeter::v1_users_id_avatar::get::View::Handle
+#   (/v1/internal/debug has x-usrv-handler-codegen: false -> no handler generated)
+openapi: 3.0.0
+info:
+    title: Greeter
+    version: '1.0'
+servers:
+  - url: http://localhost:8080/   # NOT applied to handler paths
+paths:
+    /v1/greeting:
+        get:
+            operationId: getGreeting
+            parameters:
+              - in: query
+                name: name
+                schema:
+                    type: string
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Greeting'
+        post:
+            operationId: postGreeting
+            security:
+              - bearer: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/Greeting'
+            responses:
+                '200':
+                    description: OK
+    /v1/users/{id}/avatar:
+        get:
+            parameters:
+              - in: path
+                name: id
+                required: true
+                schema:
+                    type: string
+            responses:
+                '200':
+                    description: OK
+    /v1/internal/debug:
+        get:
+            operationId: internalDebug
+            x-usrv-handler-codegen: false
+            responses:
+                '200':
+                    description: OK
+components:
+    securitySchemes:
+        bearer:
+            type: http
+            scheme: bearer
+    schemas:
+        Greeting:
+            type: object
+            additionalProperties: false
+            required:
+              - greeting
+            properties:
+                greeting:
+                    type: string

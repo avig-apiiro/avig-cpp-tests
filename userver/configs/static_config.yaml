@@ -1,0 +1,123 @@
+# userver v3.3 static config. THIS file holds the routing table for class-based handlers.
+# Started as:  ./myservice --config configs/static_config.yaml --config_vars configs/config_vars.yaml
+# (`config_vars:` below is ignored when --config_vars is given on the command line.)
+#
+# Join rule: components_manager.components.<NAME> <-> C++ component registered as Append<T>() with T::kName == NAME,
+#            or Append<T>("NAME"). Values starting with `$` are looked up in config_vars; `<key>#fallback` is used when
+#            the variable is absent; `<key>#env` / `<key>#file` read env vars / files.
+# `method`: comma-separated, uppercase, no spaces; GET implies HEAD. `path`: segment placeholders `{name}` / `{}`,
+#            trailing `/*` = any suffix. There is NO global base-path/prefix option.
+#
+# Expected endpoints:
+#   GET,HEAD,POST   /hello                 -> myservice::HelloHandler            (handler-hello)
+#   GET,HEAD        /v1/users/{id}         -> myservice::UserHandler             (handler-user, path via $user-path)
+#   GET,HEAD,POST   /v1/messages           -> myservice::MessagesHandler         (handler-messages)
+#   GET,HEAD        /v1/download/*         -> myservice::DownloadHandler         (handler-download)
+#   GET,HEAD        /chat      [WEBSOCKET] -> myservice::ChatHandler             (handler-chat)
+#   PUT             /v1/items/{id}         -> myservice::ItemsHandler            (handler-items-put)
+#   DELETE          /v1/items/{id}         -> myservice::ItemsHandler            (handler-items-delete)
+#   GET,HEAD        /ping                  -> server::handlers::Ping             (handler-ping, built-in)
+#   GET,HEAD        /static/*  [STATIC]    -> server::handlers::HttpHandlerStatic (handler-static, built-in)
+#   POST            /tests/{action}        -> server::handlers::TestsControl     (tests-control; only if $is-testing is true)
+#   OPTIONS (fallback, no path)            -> server::handlers::ImplicitOptions  (handler-implicit-http-options)
+#   + chaotic handlers whose path/method come from the generated config.chaotic.yaml (see api/greeter.yaml);
+#     the entries below for them only add auth settings.
+#   handler-disabled: load-enabled false -> NOT an endpoint
+
+config_vars: /etc/myservice/config_vars.yaml
+
+components_manager:
+    task_processors:
+        main-task-processor:
+            worker_threads: $worker-threads
+            worker_threads#fallback: 4
+        fs-task-processor:
+            worker_threads: 2
+    default_task_processor: main-task-processor
+
+    components:
+        server:
+            listener:
+                port: $server-port
+                port#fallback: 8080
+                task_processor: main-task-processor
+        logging:
+            fs-task-processor: fs-task-processor
+            loggers:
+                default:
+                    file_path: '@stderr'
+                    level: $logger-level
+                    level#fallback: info
+
+        testsuite-support: {}
+        dns-client:
+            fs-task-processor: fs-task-processor
+
+        handler-hello:
+            path: /hello
+            method: GET,POST
+            task_processor: main-task-processor
+
+        handler-user:
+            path: $user-path              # resolved from config_vars.yaml
+            path#fallback: /v1/users/{id}
+            method: GET
+            task_processor: main-task-processor
+            url_trailing_slash: strict-match
+
+        handler-messages:
+            path: /v1/messages
+            method: GET,POST
+
+        handler-download:
+            path: /v1/download/*
+            method: GET
+            response-body-stream: true
+
+        handler-chat:                     # WebsocketHandlerBase
+            path: /chat
+            method: GET
+            max-remote-payload: 100000
+            fragment-size: 100000
+
+        handler-items-put:
+            path: /v1/items/{id}
+            method: PUT
+
+        handler-items-delete:
+            path: /v1/items/{id}
+            method: DELETE
+
+        handler-disabled:
+            load-enabled: false
+            path: /v1/disabled
+            method: GET
+
+        handler-ping:
+            path: /ping
+            method: GET
+            throttling_enabled: false
+
+        handler-implicit-http-options:
+            as_fallback: implicit-http-options
+            method: OPTIONS
+
+        fs-cache-main:
+            dir: /var/www/
+            update-period: 10s
+
+        handler-static:                   # static file mount
+            fs-cache-component: fs-cache-main
+            path: /static/*
+            method: GET
+
+        tests-control:
+            load-enabled: $is-testing
+            path: /tests/{action}
+            method: POST
+
+        # chaotic-generated handler: path/method are merged in from config.chaotic.yaml by userver_generate_config_yaml()
+        handler-post-greeting:
+            auth:
+                types:
+                  - bearer

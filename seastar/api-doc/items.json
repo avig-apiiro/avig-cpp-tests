@@ -1,0 +1,116 @@
+{
+   "apiVersion":"0.0.1",
+   "swaggerVersion":"1.2",
+   "basePath":"{{Protocol}}://{{Host}}",
+   "resourcePath":"/items",
+   "produces":["application/json"],
+   "apis":[
+      {
+         "path":"/items",
+         "operations":[
+            {
+               "method":"GET",
+               "summary":"List items",
+               "type":"array",
+               "items":{"type":"item"},
+               "nickname":"list_items",
+               "produces":["application/json"],
+               "parameters":[
+                  {"name":"limit","required":false,"allowMultiple":false,"type":"long","paramType":"query"}
+               ]
+            },
+            {
+               "method":"POST",
+               "summary":"Create an item",
+               "type":"item",
+               "nickname":"create_item",
+               "produces":["application/json"],
+               "parameters":[
+                  {"name":"name","required":true,"allowMultiple":false,"type":"string","paramType":"query"}
+               ]
+            }
+         ]
+      },
+      {
+         "path":"/items/{id}",
+         "operations":[
+            {
+               "method":"GET",
+               "summary":"Get one item",
+               "type":"item",
+               "nickname":"get_item",
+               "produces":["application/json"],
+               "parameters":[
+                  {"name":"id","required":true,"allowMultiple":false,"type":"string","paramType":"path"}
+               ]
+            },
+            {
+               "method":"DELETE",
+               "summary":"Delete one item",
+               "type":"void",
+               "nickname":"delete_item",
+               "produces":["application/json"],
+               "parameters":[
+                  {"name":"id","required":true,"allowMultiple":false,"type":"string","paramType":"path"}
+               ]
+            }
+         ]
+      },
+      {
+         "path":"/items/{id}/tags",
+         "operations":[
+            {
+               "method":"GET",
+               "summary":"Tags of an item",
+               "type":"array",
+               "items":{"type":"string"},
+               "nickname":"get_item_tags",
+               "produces":["application/json"],
+               "parameters":[
+                  {"name":"id","required":true,"allowMultiple":false,"type":"string","paramType":"path"}
+               ]
+            }
+         ]
+      },
+      {
+         "path":"/items_files/{path}",
+         "operations":[
+            {
+               "method":"GET",
+               "summary":"Read a file attached to items; path is everything to the end of the URL",
+               "type":"string",
+               "nickname":"get_item_file",
+               "produces":["application/json"],
+               "parameters":[
+                  {"name":"path","required":true,"allowMultiple":true,"type":"string","paramType":"path"}
+               ]
+            }
+         ]
+      },
+      {
+         "path":"/items/legacy/{id}",
+         "operations":[
+            {
+               "method":"GET",
+               "summary":"Old URL kept as an alias of get_item",
+               "type":"item",
+               "nickname":"legacy_get_item",
+               "produces":["application/json"],
+               "parameters":[
+                  {"name":"id","required":true,"allowMultiple":false,"type":"string","paramType":"path"}
+               ]
+            }
+         ]
+      }
+   ],
+   "models":{
+      "item":{
+         "id":"item",
+         "description":"An inventory item",
+         "properties":{
+            "id":{"type":"string","description":"Item id"},
+            "name":{"type":"string","description":"Item name"}
+         }
+      }
+   }
+}

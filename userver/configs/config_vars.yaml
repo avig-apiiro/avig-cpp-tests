@@ -1,0 +1,8 @@
+# userver v3.3 config_vars file, referenced by `config_vars:` in static_config.yaml or passed with --config_vars.
+# Flat map: <variable-name>: <value>. Referenced in static_config.yaml as `$variable-name`.
+# Projects generated from service_template also ship config_vars.testing.yaml (used by testsuite) with different values.
+worker-threads: 8
+server-port: 8080
+logger-level: info
+is-testing: false
+user-path: /v1/users/{id}

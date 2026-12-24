@@ -1,0 +1,28 @@
+"/v2/metrics-config/":{
+    "get":{
+        "description":"Return the metrics layer configuration",
+        "operationId":"get_metrics_config",
+        "produces":["application/json"],
+        "tags":["metrics"],
+        "parameters":[],
+        "responses":{"200":{"description":"ok"}}
+    },
+    "post":{
+        "description":"Set the metrics layer configuration",
+        "operationId":"set_metrics_config",
+        "produces":["application/json"],
+        "tags":["metrics"],
+        "parameters":[],
+        "responses":{"200":{"description":"ok"}}
+    }
+},
+"/v2/metrics-config/{name}":{
+    "get":{
+        "description":"Return one metrics config value",
+        "operationId":"get_metrics_config_value",
+        "produces":["application/json"],
+        "tags":["metrics"],
+        "parameters":[{"name":"name","in":"path","required":true,"type":"string"}],
+        "responses":{"200":{"description":"ok"}}
+    }
+}
