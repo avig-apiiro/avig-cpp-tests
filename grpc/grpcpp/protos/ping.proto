@@ -1,0 +1,19 @@
+// No package statement: the route has no package prefix.
+//
+//   POST /Ping/Ping
+//   POST /Ping/Echo
+
+syntax = "proto3";
+
+service Ping {
+  rpc Ping (PingRequest) returns (PingReply) {}
+  rpc Echo (PingRequest) returns (PingReply) {}
+}
+
+message PingRequest {
+  string payload = 1;
+}
+
+message PingReply {
+  string payload = 1;
+}

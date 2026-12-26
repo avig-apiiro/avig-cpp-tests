@@ -1,0 +1,41 @@
+// Service used by the asio-grpc samples.
+//
+//   POST /shop.orders.v1.Orders/PlaceOrder      unary
+//   GET  /v1/orders:place?sku={sku}             google.api.http (get with a custom verb suffix)
+//   POST /shop.orders.v1.Orders/GetOrder        unary
+//   GET  /v1/orders/{order_id}                  google.api.http
+//   POST /shop.orders.v1.Orders/TrackOrder      server streaming
+//   POST /shop.orders.v1.Orders/UploadItems     client streaming
+//   POST /shop.orders.v1.Orders/Negotiate       bidirectional streaming
+//   POST /shop.orders.v1.Orders/CancelOrder     unary
+//   POST /shop.orders.v1.Orders/RefundOrder     unary, never registered with a handler
+
+syntax = "proto3";
+
+package shop.orders.v1;
+
+import "google/api/annotations.proto";
+
+service Orders {
+  rpc PlaceOrder (OrderRequest) returns (OrderReply) {
+    option (google.api.http).get = "/v1/orders:place";
+  }
+  rpc GetOrder (OrderRequest) returns (OrderReply) {
+    option (google.api.http) = { get: "/v1/orders/{order_id}" };
+  }
+  rpc TrackOrder (OrderRequest) returns (stream OrderReply) {}
+  rpc UploadItems (stream OrderRequest) returns (OrderReply) {}
+  rpc Negotiate (stream OrderRequest) returns (stream OrderReply) {}
+  rpc CancelOrder (OrderRequest) returns (OrderReply) {}
+  rpc RefundOrder (OrderRequest) returns (OrderReply) {}
+}
+
+message OrderRequest {
+  string order_id = 1;
+  string sku = 2;
+}
+
+message OrderReply {
+  string order_id = 1;
+  string status = 2;
+}

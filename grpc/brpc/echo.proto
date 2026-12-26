@@ -1,0 +1,49 @@
+// bRPC services. bRPC needs proto2-style generic services: protoc --cpp_out (no gRPC plugin) with
+// cc_generic_services = true generates an abstract class per service deriving from google::protobuf::Service.
+//
+// gRPC routes (h2:grpc, served on the brpc::Server port; bRPC's gRPC support is unary only):
+//   POST /brpcdemo.EchoService/Echo
+//   POST /brpcdemo.EchoService/Reverse
+//   POST /brpcdemo.FileService/GetFile
+//   POST /brpcdemo.FileService/PutFile
+//   POST /brpcdemo.FileService/ListFiles
+//   POST /brpcdemo.MetricsService/Report
+
+syntax = "proto2";
+
+package brpcdemo;
+
+option cc_generic_services = true;
+
+service EchoService {
+  rpc Echo (EchoRequest) returns (EchoResponse);
+  rpc Reverse (EchoRequest) returns (EchoResponse);
+}
+
+service FileService {
+  rpc GetFile (FileRequest) returns (FileResponse);
+  rpc PutFile (FileRequest) returns (FileResponse);
+  rpc ListFiles (FileRequest) returns (FileResponse);
+}
+
+service MetricsService {
+  rpc Report (EchoRequest) returns (EchoResponse);
+}
+
+message EchoRequest {
+  required string message = 1;
+}
+
+message EchoResponse {
+  required string message = 1;
+}
+
+message FileRequest {
+  optional string path = 1;
+  optional bytes content = 2;
+}
+
+message FileResponse {
+  repeated string paths = 1;
+  optional bytes content = 2;
+}

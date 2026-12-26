@@ -1,0 +1,36 @@
+components_manager:
+    task_processors:
+        main-task-processor:
+            worker_threads: 4
+        fs-task-processor:
+            worker_threads: 2
+    default_task_processor: main-task-processor
+
+    components:
+        grpc-server:
+            port: 8091
+            service-defaults:
+                task-processor: main-task-processor
+
+        weather-service:
+            units: celsius
+
+        alerts-service:
+            task-processor: main-task-processor
+
+        congestion-control:
+
+        logging:
+            fs-task-processor: fs-task-processor
+            loggers:
+                default:
+                    file_path: '@stderr'
+                    level: info
+
+        server:
+            listener:
+                port: 8080
+                task_processor: main-task-processor
+
+        dns-client:
+            fs-task-processor: fs-task-processor

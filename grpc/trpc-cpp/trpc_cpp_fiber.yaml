@@ -1,0 +1,28 @@
+global:
+  threadmodel:
+    fiber:
+      - instance_name: fiber_instance
+        concurrency_hint: 8
+
+server:
+  app: demo
+  server: translator
+  service:
+    - name: trpc.demo.translator.Translator
+      protocol: grpc
+      network: tcp
+      ip: 0.0.0.0
+      port: 24656
+    - name: trpc.demo.translator.TranslatorTrpc
+      protocol: trpc
+      network: tcp
+      ip: 0.0.0.0
+      port: 24657
+
+plugins:
+  log:
+    default:
+      - name: default
+        sinks:
+          local_file:
+            filename: translator_fiber.log

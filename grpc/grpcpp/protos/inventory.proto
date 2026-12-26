@@ -1,0 +1,134 @@
+// Dotted package, two services in one file, google.api.http transcoding annotations.
+//
+// InventoryService routes (canonical gRPC route + every google.api.http binding):
+//   POST   /acme.inventory.v1.InventoryService/GetItem
+//   GET    /v1/items/{item_id}
+//   GET    /v1/shelves/{shelf}/items/{item_id}          (additional_bindings)
+//   POST   /acme.inventory.v1.InventoryService/ListItems
+//   GET    /v1/items
+//   POST   /acme.inventory.v1.InventoryService/CreateItem
+//   POST   /v1/items
+//   POST   /acme.inventory.v1.InventoryService/UpdateItem
+//   PATCH  /v1/items/{item.id}
+//   PUT    /v1/items/{item.id}                           (additional_bindings)
+//   POST   /acme.inventory.v1.InventoryService/DeleteItem
+//   DELETE /v1/items/{item_id}
+//   POST   /acme.inventory.v1.InventoryService/WatchItems  (server streaming, no HTTP binding)
+//   POST   /acme.inventory.v1.InventoryService/ArchiveItem (declared, never overridden in C++ -> answers UNIMPLEMENTED)
+//
+// AdminService routes:
+//   POST   /acme.inventory.v1.AdminService/Reindex
+//   POST   /v1/admin:reindex
+//   POST   /acme.inventory.v1.AdminService/Stats
+//   GET    /v1/admin/stats
+
+syntax = "proto3";
+
+package acme.inventory.v1;
+
+import "google/api/annotations.proto";
+
+service InventoryService {
+  rpc GetItem (GetItemRequest) returns (Item) {
+    option (google.api.http) = {
+      get: "/v1/items/{item_id}"
+      additional_bindings {
+        get: "/v1/shelves/{shelf}/items/{item_id}"
+      }
+    };
+  }
+
+  rpc ListItems (ListItemsRequest) returns (ListItemsResponse) {
+    option (google.api.http).get = "/v1/items";
+  }
+
+  rpc CreateItem (CreateItemRequest) returns (Item) {
+    option (google.api.http) = {
+      post: "/v1/items"
+      body: "item"
+    };
+  }
+
+  rpc UpdateItem (UpdateItemRequest) returns (Item) {
+    option (google.api.http) = {
+      patch: "/v1/items/{item.id}"
+      body: "item"
+      additional_bindings {
+        put: "/v1/items/{item.id}"
+        body: "item"
+      }
+    };
+  }
+
+  rpc DeleteItem (DeleteItemRequest) returns (DeleteItemResponse) {
+    option (google.api.http) = {
+      delete: "/v1/items/{item_id}"
+    };
+  }
+
+  rpc WatchItems (ListItemsRequest) returns (stream Item) {}
+
+  rpc ArchiveItem (DeleteItemRequest) returns (DeleteItemResponse) {}
+}
+
+service AdminService {
+  rpc Reindex (ReindexRequest) returns (ReindexResponse) {
+    option (google.api.http) = {
+      post: "/v1/admin:reindex"
+      body: "*"
+    };
+  }
+
+  rpc Stats (StatsRequest) returns (StatsResponse) {
+    option (google.api.http).get = "/v1/admin/stats";
+  }
+}
+
+message Item {
+  string id = 1;
+  string name = 2;
+  int32 quantity = 3;
+}
+
+message GetItemRequest {
+  string item_id = 1;
+  string shelf = 2;
+}
+
+message ListItemsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListItemsResponse {
+  repeated Item items = 1;
+  string next_page_token = 2;
+}
+
+message CreateItemRequest {
+  Item item = 1;
+}
+
+message UpdateItemRequest {
+  Item item = 1;
+}
+
+message DeleteItemRequest {
+  string item_id = 1;
+}
+
+message DeleteItemResponse {}
+
+message ReindexRequest {
+  bool full = 1;
+}
+
+message ReindexResponse {
+  int64 indexed = 1;
+}
+
+message StatsRequest {}
+
+message StatsResponse {
+  int64 items = 1;
+}

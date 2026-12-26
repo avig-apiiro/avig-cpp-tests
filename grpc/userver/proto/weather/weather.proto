@@ -1,0 +1,51 @@
+// userver gRPC services. userver_add_grpc_library generates weather/weather.usrv.pb.hpp with one
+// <Service>Base class per service (weather::api::v1::WeatherServiceBase, weather::api::v1::AlertsServiceBase).
+//
+//   POST /weather.api.v1.WeatherService/GetForecast      unary
+//   POST /weather.api.v1.WeatherService/StreamForecast   server streaming
+//   POST /weather.api.v1.WeatherService/UploadReadings   client streaming
+//   POST /weather.api.v1.WeatherService/LiveUpdates      bidirectional streaming
+//   POST /weather.api.v1.AlertsService/Subscribe         unary
+//   POST /weather.api.v1.AlertsService/Unsubscribe       unary, not overridden in C++
+
+syntax = "proto3";
+
+package weather.api.v1;
+
+service WeatherService {
+  rpc GetForecast (ForecastRequest) returns (Forecast) {}
+  rpc StreamForecast (ForecastRequest) returns (stream Forecast) {}
+  rpc UploadReadings (stream Reading) returns (UploadSummary) {}
+  rpc LiveUpdates (stream ForecastRequest) returns (stream Forecast) {}
+}
+
+service AlertsService {
+  rpc Subscribe (SubscribeRequest) returns (SubscribeReply) {}
+  rpc Unsubscribe (SubscribeRequest) returns (SubscribeReply) {}
+}
+
+message ForecastRequest {
+  string city = 1;
+}
+
+message Forecast {
+  string city = 1;
+  double temperature = 2;
+}
+
+message Reading {
+  string station = 1;
+  double temperature = 2;
+}
+
+message UploadSummary {
+  int32 count = 1;
+}
+
+message SubscribeRequest {
+  string city = 1;
+}
+
+message SubscribeReply {
+  string subscription_id = 1;
+}

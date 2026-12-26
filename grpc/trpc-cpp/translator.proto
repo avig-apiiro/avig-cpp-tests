@@ -1,0 +1,25 @@
+// tRPC-Cpp service. trpc_cpp_plugin generates translator.trpc.pb.h with an abstract class per service
+// (::trpc::demo::translator::Translator) deriving from ::trpc::RpcServiceImpl.
+//
+// gRPC routes (only where the YAML service entry says protocol: grpc):
+//   POST /trpc.demo.translator.Translator/Translate
+//   POST /trpc.demo.translator.Translator/DetectLanguage
+
+syntax = "proto3";
+
+package trpc.demo.translator;
+
+service Translator {
+  rpc Translate (TranslateRequest) returns (TranslateReply) {}
+  rpc DetectLanguage (TranslateRequest) returns (TranslateReply) {}
+}
+
+message TranslateRequest {
+  string text = 1;
+  string target_language = 2;
+}
+
+message TranslateReply {
+  string text = 1;
+  string language = 2;
+}

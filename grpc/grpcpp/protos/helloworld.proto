@@ -1,0 +1,26 @@
+// Plain gRPC service, one rpc of each streaming kind. No HTTP transcoding.
+//
+// Canonical gRPC routes (HTTP/2 POST, path = /<package>.<Service>/<Rpc>):
+//   POST /helloworld.Greeter/SayHello          unary
+//   POST /helloworld.Greeter/LotsOfReplies     server streaming
+//   POST /helloworld.Greeter/LotsOfGreetings   client streaming
+//   POST /helloworld.Greeter/BidiHello         bidirectional streaming
+
+syntax = "proto3";
+
+package helloworld;
+
+service Greeter {
+  rpc SayHello (HelloRequest) returns (HelloReply) {}
+  rpc LotsOfReplies (HelloRequest) returns (stream HelloReply) {}
+  rpc LotsOfGreetings (stream HelloRequest) returns (HelloReply) {}
+  rpc BidiHello (stream HelloRequest) returns (stream HelloReply) {}
+}
+
+message HelloRequest {
+  string name = 1;
+}
+
+message HelloReply {
+  string message = 1;
+}
