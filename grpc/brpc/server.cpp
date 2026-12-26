@@ -3,12 +3,11 @@
 //   void Rpc(google::protobuf::RpcController*, const Req*, Resp*, google::protobuf::Closure* done)
 // registered with brpc::Server::AddService. Method name == rpc name.
 //
-// Expected endpoints (see echo.proto):
+// Expected endpoints (see echo.proto). bRPC also serves every rpc over HTTP+JSON at its default URL /<package>.<Svc>/<Rpc>,
+// the path of its gRPC route, unless restful mappings are given without allow_default_url; that path is reported once, as gRPC.
 //   [EchoServiceImpl: AddService(&echo, SERVER_DOESNT_OWN_SERVICE), no restful mappings]
-//   POST /brpcdemo.EchoService/Echo        -> EchoServiceImpl::Echo        [gRPC]
-//   ANY  /brpcdemo.EchoService/Echo        -> EchoServiceImpl::Echo        [HTTP+JSON default URL /<full service>/<rpc>]
-//   POST /brpcdemo.EchoService/Reverse     -> EchoServiceImpl::Reverse     [gRPC]
-//   ANY  /brpcdemo.EchoService/Reverse     -> EchoServiceImpl::Reverse     [HTTP+JSON default URL]
+//   POST /brpcdemo.EchoService/Echo        -> EchoServiceImpl::Echo        [gRPC; also the HTTP+JSON default URL]
+//   POST /brpcdemo.EchoService/Reverse     -> EchoServiceImpl::Reverse     [gRPC; also the HTTP+JSON default URL]
 //   [FileServiceImpl: restful mappings string; default URLs are turned OFF when mappings are given]
 //   POST /brpcdemo.FileService/GetFile     -> FileServiceImpl::GetFile     [gRPC]
 //   ANY  /v1/files/*                       -> FileServiceImpl::GetFile     [restful mapping, trailing wildcard]
@@ -16,9 +15,8 @@
 //   ANY  /v1/upload                        -> FileServiceImpl::PutFile     [restful mapping]
 //   POST /brpcdemo.FileService/ListFiles   -> FileServiceImpl::ListFiles   [gRPC; no mapping and no default URL for HTTP]
 //   [MetricsServiceImpl: ServiceOptions with restful_mappings + allow_default_url = true; server owns the service]
-//   POST /brpcdemo.MetricsService/Report   -> MetricsServiceImpl::Report   [gRPC]
+//   POST /brpcdemo.MetricsService/Report   -> MetricsServiceImpl::Report   [gRPC; also the HTTP+JSON default URL]
 //   ANY  /metrics/report                   -> MetricsServiceImpl::Report   [restful mapping]
-//   ANY  /brpcdemo.MetricsService/Report   -> MetricsServiceImpl::Report   [HTTP+JSON default URL kept by allow_default_url]
 //
 // Implicit HTTP endpoints added by the library on the same port: builtin services such as /status, /vars, /flags,
 // /rpcz, /connections, /health (disable with ServerOptions::has_builtin_services = false).

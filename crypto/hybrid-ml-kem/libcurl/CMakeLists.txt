@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(hybrid_ml_kem_libcurl CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(CURL 7.73 REQUIRED)
+add_library(hybrid_ml_kem_libcurl OBJECT hybrid_curl_groups.cpp)
+target_link_libraries(hybrid_ml_kem_libcurl PRIVATE CURL::libcurl)

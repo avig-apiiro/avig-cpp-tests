@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(rc5_libtomcrypt CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(TOMCRYPT REQUIRED IMPORTED_TARGET libtomcrypt)
+add_library(rc5_libtomcrypt OBJECT rc5_libtomcrypt.cpp not_rc5.cpp)
+target_link_libraries(rc5_libtomcrypt PRIVATE PkgConfig::TOMCRYPT)
