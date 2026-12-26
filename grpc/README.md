@@ -13,7 +13,7 @@ Each source file starts with an `Expected endpoints` block in the format the HTT
 |--------------|--------------------------|--------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
 | `grpcpp/`    | grpc/grpc C++ (1.80; compile-checked with 1.62) | `<Svc>::Service` (sync)                                        | override `Status <Rpc>(ServerContext*, ...)`                                |
 |              |                          | `<Svc>::CallbackService` (reactor)                                                   | override `Server*Reactor* <Rpc>(CallbackServerContext*, ...)`               |
-|              |                          | `<Svc>::AsyncService` (completion queue), no override                                | call site `service->Request<Rpc>(ctx, req, responder, cq, cq, tag)`         |
+|              |                          | `<Svc>::AsyncService` (completion queue), no override                                | the function calling `service->Request<Rpc>(ctx, req, responder, cq, cq, tag)` |
 |              |                          | `<Svc>::StreamedUnaryService` / `WithStreamedUnaryMethod_<Rpc>`                      | override `Streamed<Rpc>` (method name is NOT the rpc name)                  |
 |              |                          | `<Svc>::WithAsyncMethod_<Rpc><...>` / `WithCallbackMethod_` / `WithRawMethod_` ...   | mix per rpc; templates nest                                                 |
 |              |                          | `grpc::CallbackGenericService` / `grpc::AsyncGenericService`                          | `CreateReactor` / `RequestCall`, dispatch on `context->method()` strings    |

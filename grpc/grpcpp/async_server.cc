@@ -1,11 +1,13 @@
 // gRPC C++ (grpc/grpc v1.80, grpc++) - ASYNC (completion queue) service: instantiate <Service>::AsyncService WITHOUT
-// overriding anything, then ask for each incoming call with service->Request<Rpc>(...). The handler is the code that
-// runs after that tag comes back from the completion queue, so the rpc is bound at the Request<Rpc> CALL SITE, not by
-// a method override. <Service>::AsyncService is a typedef of WithAsyncMethod_<Rpc1><WithAsyncMethod_<Rpc2><...>>.
+// overriding anything, then ask for each incoming call with service->Request<Rpc>(...). The request is served by the
+// code that runs after that tag comes back from the completion queue (Proceed here), so the rpc is bound at the
+// Request<Rpc> CALL SITE, not by a method override. <Service>::AsyncService is a typedef of
+// WithAsyncMethod_<Rpc1><WithAsyncMethod_<Rpc2><...>>. The tag's later dispatch cannot be followed statically, so the
+// handler reported is the function that makes the Request<Rpc> call.
 //
 // Expected endpoints (see protos/helloworld.proto):
-//   POST /helloworld.Greeter/SayHello        -> SayHelloCall::Proceed       [unary; service_->RequestSayHello(...)]
-//   POST /helloworld.Greeter/LotsOfReplies   -> LotsOfRepliesCall::Proceed  [server streaming; service_->RequestLotsOfReplies(...)]
+//   POST /helloworld.Greeter/SayHello        -> SayHelloCall::SayHelloCall            [unary; service_->RequestSayHello(...)]
+//   POST /helloworld.Greeter/LotsOfReplies   -> LotsOfRepliesCall::LotsOfRepliesCall  [server streaming; service_->RequestLotsOfReplies(...)]
 //
 // Declared in the proto and marked async by AsyncService, but never requested here, so calls hang until deadline:
 //   POST /helloworld.Greeter/LotsOfGreetings   (no RequestLotsOfGreetings call -> no handler)
