@@ -118,7 +118,7 @@ EVP_PKEY *generate_post_quantum(bool slh)
 }
 
 #ifndef OPENSSL_NO_SHA3
-constexpr bool kHaveSha3 = true;
+[[maybe_unused]] constexpr bool kHaveSha3 = true;
 #else
-constexpr bool kHaveSha3 = false;
+[[maybe_unused]] constexpr bool kHaveSha3 = false;
 #endif

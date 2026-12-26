@@ -10,7 +10,7 @@
 //   SHA-256 | certificate_sha256_thumbprint | CryptHashCertificate(0, CALG_SHA_256, ...)                   | CryptoFunction=digest
 //   SHA-256 | certificate_sha256_property   | CertGetCertificateContextProperty(cert, CERT_SHA256_HASH_PROP_ID, ...) | CryptoFunction=digest
 //   SHA-256 | sign_message_sha256           | CRYPT_SIGN_MESSAGE_PARA.HashAlgorithm.pszObjId = szOID_NIST_sha256 | CryptoFunction=digest
-//   SHA-256 | kSha256AlgId (constant)       | constexpr ALG_ID kSha256AlgId = CALG_SHA_256 (later passed to CryptCreateHash) | CryptoFunction=digest
+//   SHA-256 | create_configured_hash (kSha256AlgId) | constexpr ALG_ID kSha256AlgId = CALG_SHA_256 (later passed to CryptCreateHash) | CryptoFunction=digest
 // Expected NOT detected:
 //   CryptAcquireContextW(..., PROV_RSA_AES, ...)  | provider type, no hash named
 //   CALG_HMAC                                     | HMAC with the hash in HMAC_INFO

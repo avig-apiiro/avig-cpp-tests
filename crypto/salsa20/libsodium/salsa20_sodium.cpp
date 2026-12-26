@@ -26,12 +26,13 @@
 //   Salsa20 | kStreamFns table           | crypto_stream_salsa20_xor, crypto_stream_salsa2012_xor (function pointers in a constexpr array) | KeyLength=256
 // Expected NOT detected:
 //   crypto_stream_salsa20_KEYBYTES / _NONCEBYTES / crypto_stream_xsalsa20_noncebytes() | size constants and queries only
-//   crypto_stream_primitive()                                                          | returns the "xsalsa20" name, no use
 //   sodium_init / randombytes_buf / sodium_memzero                                      | generic library calls
 
 #include <sodium.h>
 
+#include <algorithm>
 #include <array>
+#include <iterator>
 #include <cstdint>
 #include <vector>
 

@@ -6,8 +6,8 @@
 //   ecdh_agree: BCryptSecretAgreement / BCryptDeriveKey on an ECDH key                | generic
 //   ecdh_pseudo: BCRYPT_ECDH_P384_ALG_HANDLE                                           | ECDH -> EC
 //   dss_provider: CryptAcquireContextW(MS_ENH_DSS_DH_PROV_W, PROV_DSS_DH) + CALG_DSS_SIGN | DSA signing on the DSS+DH provider
-//   schannel_dhe: SCH_CREDENTIALS / ALG_ID CALG_DH_EPHEM in a TLS credential's palgSupportedAlgs | TLS config (Types Tls), if the implementer
-//                 handles Schannel; same constant as dh_capi.cpp, distinguished only by the TLS context
+// Not sampled: Schannel TLS credentials can list CALG_DH_EPHEM in SCHANNEL_CRED::palgSupportedAlgs; that is TLS config,
+// the same constant as dh_capi.cpp, distinguished only by being stored into a TLS credential rather than passed to CryptGenKey.
 
 #include <windows.h>
 #include <bcrypt.h>

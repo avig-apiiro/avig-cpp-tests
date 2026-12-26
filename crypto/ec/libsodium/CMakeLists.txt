@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(ec_libsodium CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SODIUM REQUIRED IMPORTED_TARGET libsodium>=1.0.18)
+add_library(ec_libsodium OBJECT ec_sodium.cpp not_ec.cpp)
+target_link_libraries(ec_libsodium PRIVATE PkgConfig::SODIUM)

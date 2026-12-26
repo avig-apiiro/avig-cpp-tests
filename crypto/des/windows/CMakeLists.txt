@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(des_windows CXX)
+set(CMAKE_CXX_STANDARD 20)
+if(NOT WIN32)
+  message(FATAL_ERROR "Windows SDK required (bcrypt.h, ncrypt.h, wincrypt.h)")
+endif()
+add_library(des_windows OBJECT des_cng.cpp des_capi.cpp not_des.cpp)
+target_link_libraries(des_windows PRIVATE bcrypt ncrypt advapi32 crypt32)

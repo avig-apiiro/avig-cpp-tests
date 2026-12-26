@@ -74,9 +74,10 @@ Include paths: `openssl/dh` (all `DH_*` and `EVP_PKEY_CTX_set_dh_*` / `EVP_PKEY_
    NULL)`. `EVP_PKEY_DH` = `NID_dhKeyAgreement` (PKCS #3), `EVP_PKEY_DHX` = `NID_dhpublicnumber` (X9.42, has q).
 2. **EVP, key type by string** (OpenSSL 3.x). `EVP_PKEY_CTX_new_from_name(libctx, NAME, propq)` arg 2, also
    `EVP_KEYEXCH_fetch(libctx, NAME, propq)`, `EVP_KEYMGMT_fetch`, `OSSL_DECODER_CTX_new_for_pkey(.., keytype=NAME, ..)`
-   arg 4, `OSSL_ENCODER_CTX_new_for_pkey`, `EVP_PKEY_is_a(pkey, NAME)`. Accepted names (provider `names.h`, compared
+   arg 4, `EVP_PKEY_is_a(pkey, NAME)`. Accepted names (provider `names.h`, compared
    case-insensitively): `DH`, `dhKeyAgreement`, `1.2.840.113549.1.3.1` and `DHX`, `X9.42 DH`, `dhpublicnumber`,
-   `1.2.840.10046.2.1`. `EVP_KEYEXCH_fetch` accepts `DH` only (the DHX key-management maps to the DH exchange).
+   `1.2.840.10046.2.1`. `EVP_KEYEXCH_fetch` accepts only the DH names (`providers/defltprov.c` registers the exchange
+   under `PROV_NAMES_DH`; DHX keys use it too).
 3. **DH-only EVP setters** (name contains `_dh_` / `_dhx_`, all in `openssl/dh`):
    `EVP_PKEY_CTX_set_dh_paramgen_prime_len(ctx, bits)` -> KeyLength = arg 2;
    `EVP_PKEY_CTX_set_dh_paramgen_subprime_len`, `_set_dh_paramgen_generator`, `_set_dh_paramgen_type`
@@ -126,8 +127,8 @@ C++ shapes covered: `std::unique_ptr<EVP_PKEY_CTX, decltype(&EVP_PKEY_CTX_free)>
 - `cryptopp/dh`: `CryptoPP::DH` is `typedef DH_Domain<DL_GroupParameters_GFP_DefaultSafePrime> DH;` (the `struct DH` in
   the header is Doxygen-only). Constructors (templated through `DH_Domain`): `DH()`, `DH(rng, modulusBits)` ->
   KeyLength = arg 2, `DH(p, g)`, `DH(p, q, g)`, `DH(BufferedTransformation&)`, `DH(const GroupParameters&)`; later
-  init through `dh.AccessGroupParameters().Initialize(rng, bits)` or `.GenerateRandomWithKeySize(rng, bits)` (Crypto++
-  wiki shape) -> KeyLength = arg 2. Note: `DH dh(rng, 2048)` with a non-const `AutoSeededRandomPool` lvalue does not
+  init through `dh.AccessGroupParameters().Initialize(rng, bits)` or `.GenerateRandomWithKeySize(rng, bits)` -> KeyLength
+  = arg 2. Note: `DH dh(rng, 2048)` with a non-const `AutoSeededRandomPool` lvalue does not
   compile (the `const T1&, const T2&` overload wins); real code passes `RandomNumberGenerator&` or uses
   `GenerateRandomWithKeySize`.
 - `CryptoPP::DH_Domain<GROUP_PARAMETERS, COFACTOR_OPTION>`: DH only when `GROUP_PARAMETERS` is `DL_GroupParameters_GFP*`
@@ -155,7 +156,8 @@ C++ shapes covered: `std::unique_ptr<EVP_PKEY_CTX, decltype(&EVP_PKEY_CTX_free)>
   `modp/ietf/{1024,1536,2048,3072,4096,6144,8192}`, `modp/srp/{1024,...,8192}`, `dsa/jce/1024`, `dsa/botan/{2048,3072}`.
   Regex for KeyLength: `^(?:ffdhe/ietf|modp/(?:ietf|srp))/(\d+)$`. `DL_Group` also backs DSA and ElGamal, so a group name
   is DH only when it feeds `DH_PrivateKey` / `DH_PublicKey` / `create_private_key("DH", ..)`.
-- `botan/ffi`: `botan_privkey_create_dh(&key, rng, group)` (arg 3 group -> KeyLength), `botan_privkey_create(&key,
+- `botan/ffi`: `botan_privkey_create_dh(&key, rng, group)` (deprecated in Botan 3 FFI: "Use botan_privkey_create"; arg 3
+  group -> KeyLength), `botan_privkey_create(&key,
   "DH", group, rng)` (arg 2 `"DH"`), `botan_privkey_load_dh`, `botan_pubkey_load_dh`.
 - Generic, not DH: `Botan::PK_Key_Agreement(key, rng, kdf)`, `derive_key`, `botan_pk_op_key_agreement*`.
 
@@ -220,7 +222,9 @@ DH-side counter-signals are exactly the list above plus `EVP_PKEY_DH` / `EVP_PKE
   so the callee decides); Botan `TLS::Group_Params_Code::FFDHE_*` and TLS policy text `"ffdhe/ietf/2048"`; mbedTLS
   `mbedtls_ssl_conf_dh_param_*`; GnuTLS `gnutls_dh_params_*`; Schannel `CALG_DH_EPHEM` in `palgSupportedAlgs`.
   Choice: the DH parameter object passed to a TLS setter is often created with a DH API (`DH_get_2048_256()`,
-  `PEM_read_bio_DHparams`, `MBEDTLS_DHM_RFC7919_FFDHE2048_P_BIN`); that creation call IS reported as DH, the setter is not.
+  `PEM_read_bio_DHparams`, `MBEDTLS_DHM_RFC7919_FFDHE2048_P_BIN`); that creation call IS reported as DH, the setter is
+  not. (Samples: `openssl/not_dh.cpp` takes the DH objects as parameters, so it has no DH usage; `mbedtls/not_dh.cpp`
+  `tls_dh_params` uses the FFDHE2048 macros, which a macro-based rule would report as DH KeyLength=2048 - accept that.)
 - **Shared FFC / DL group types**: DSA and ElGamal use the same p/q/g machinery: OpenSSL `OSSL_PKEY_PARAM_FFC_*`,
   `EVP_PKEY_DSA`; Crypto++ `DL_GroupParameters_GFP*`, `ElGamal`, `PrimeAndGenerator`; Botan `DL_Group` (incl. MODP groups
   used for ElGamal, `dsa/*` groups); Windows `PROV_DSS_DH`. Only DH-specific symbols or DH ctx/key types count.
@@ -268,19 +272,18 @@ checked against upstream / Homebrew headers only.
   https://github.com/openssl/openssl/blob/master/providers/implementations/include/prov/names.h (`PROV_NAMES_DH`,
   `PROV_NAMES_DHX`); https://github.com/openssl/openssl/blob/master/crypto/ffc/ffc_dh.c (group names,
   `OPENSSL_strcasecmp`); https://github.com/openssl/openssl/blob/master/crypto/evp/ctrl_params_translate.c (ctrl
-  strings); https://docs.openssl.org/3.5/man7/EVP_PKEY-DH/; https://docs.openssl.org/3.5/man3/EVP_PKEY_CTX_ctrl/
+  strings); https://github.com/openssl/openssl/blob/master/providers/defltprov.c
 - BoringSSL: https://github.com/google/boringssl/blob/main/include/openssl/dh.h, `.../include/openssl/evp.h`
-- Crypto++: https://github.com/weidai11/cryptopp/blob/CRYPTOPP_8_9_0/{dh.h,dh2.h,mqv.h,hmqv.h,fhmqv.h,eccrypto.h,xed25519.h,nbtheory.h};
-  https://www.cryptopp.com/wiki/Diffie-Hellman
+- Crypto++: https://github.com/weidai11/cryptopp/blob/CRYPTOPP_8_9_0/{dh.h,dh2.h,mqv.h,hmqv.h,fhmqv.h,eccrypto.h,xed25519.h,nbtheory.h,cryptlib.h}
 - Botan: https://github.com/randombit/botan/blob/3.14.1/src/lib/pubkey/dh/dh.h, `.../dl_group/dl_group.h`,
   `.../dl_group/dl_named.cpp`, `.../pk_algs.cpp`, `.../pk_algs.h`, `.../pubkey.h`, `src/lib/ffi/ffi.h`,
   `src/lib/tls/tls_algos.h`; Botan 2.19.5 `dh.h` / `dl_group.h`
 - Mbed TLS: https://github.com/Mbed-TLS/mbedtls/blob/mbedtls-3.6/include/mbedtls/dhm.h, `include/mbedtls/ssl.h`,
   `include/psa/crypto_values.h`, `include/psa/crypto.h`; https://github.com/Mbed-TLS/TF-PSA-Crypto (v1.3.0:
   no `dhm.h`; `include/psa/crypto_values.h`, `crypto.h`, `crypto_config.h`)
-- Windows: https://github.com/mingw-w64/mingw-w64/tree/master/mingw-w64-headers/include ({bcrypt,ncrypt,wincrypt}.h);
-  https://learn.microsoft.com/windows/win32/seccng/cng-algorithm-identifiers;
-  https://learn.microsoft.com/windows/win32/seccrypto/diffie-hellman-keys
+- Windows: https://github.com/mingw-w64/mingw-w64/tree/master/mingw-w64-headers/include ({bcrypt,ncrypt,wincrypt}.h).
+  The 512..4096 CNG DH key-size range and the `(bits << 16)` CryptGenKey convention are from Microsoft documentation as
+  remembered, not re-fetched in this session.
 - wolfSSL: https://github.com/wolfSSL/wolfssl/blob/master/wolfssl/wolfcrypt/dh.h; GnuTLS: Homebrew `gnutls/gnutls.h`
 - LIM: `src/Lim.Common/Resources/FrameworkUsagesExtractors/{Java,Kotlin,Scala}.DiffieHellmanKeyExchange.json`,
   `Python.CryptographyDiffieHellman.json`, `Node.DiffieHellmanKeyExchange.json`, `Dotnet.DiffieHellmanKeyExchange.json`,

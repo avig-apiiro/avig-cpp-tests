@@ -82,7 +82,10 @@ int box_traps(const Bytes &m, const unsigned char *nonce)
     {
         return -1;
     }
-    crypto_box_curve25519xsalsa20poly1305_beforenm(shared, pk, sk);
+    if (crypto_box_curve25519xsalsa20poly1305_beforenm(shared, pk, sk) != 0)
+    {
+        return -1;
+    }
     crypto_box_easy_afternm(c.data(), m.data(), m.size(), nonce, shared);
     Bytes sealed(m.size() + crypto_box_SEALBYTES);
     return crypto_box_seal(sealed.data(), m.data(), m.size(), pk);
@@ -105,8 +108,11 @@ bool scrypt_traps(const std::string &password, const unsigned char salt[crypto_p
         return false;
     }
     uint8_t raw[64];
-    crypto_pwhash_scryptsalsa208sha256_ll(reinterpret_cast<const uint8_t *>(password.data()), password.size(), salt, 32,
-                                          16384, 8, 1, raw, sizeof raw);
+    if (crypto_pwhash_scryptsalsa208sha256_ll(reinterpret_cast<const uint8_t *>(password.data()), password.size(), salt, 32,
+                                          16384, 8, 1, raw, sizeof raw) != 0)
+    {
+        return false;
+    }
     return crypto_pwhash_scryptsalsa208sha256_str_verify(hashed, password.data(), password.size()) == 0;
 }
 

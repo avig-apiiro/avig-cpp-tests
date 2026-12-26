@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.20)
+project(sha256_windows CXX)
+set(CMAKE_CXX_STANDARD 20)
+if(NOT WIN32)
+  message(FATAL_ERROR "Windows SDK (wincrypt.h, bcrypt.h, ncrypt.h) required")
+endif()
+# BCRYPT_*_ALG_HANDLE pseudo-handles and BCryptHash need Windows 10 (NTDDI_WIN10) or later.
+add_library(sha256_windows OBJECT sha256_capi.cpp sha256_cng.cpp not_sha256.cpp)
+target_compile_definitions(sha256_windows PRIVATE _WIN32_WINNT=0x0A00 UNICODE _UNICODE)
+target_link_libraries(sha256_windows PRIVATE advapi32 crypt32 bcrypt ncrypt)

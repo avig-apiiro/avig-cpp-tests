@@ -18,6 +18,7 @@
 //   pybind11::cast / py::cast / obj.cast<T>() (pybind11/pybind11)       | pybind11 conversions - a method literally named "cast"
 //   llvm::cast / llvm::dyn_cast / llvm::cast_or_null (llvm/Support/Casting) | LLVM RTTI casts - functions literally named "cast"
 //   base::checked_cast / base::saturated_cast / base::strict_cast       | Chromium numeric casts
+//   _mm_castsi128_ps / _mm_castps_si128 (immintrin.h, x86 only)          | SIMD reinterpretation intrinsics
 //   CAST(T, x) / CAST_PTR / CAST_SUCCESS                                | user macros and enum values that start with CAST
 //   Cast / CastMember / Podcast / BroadcastReceiver / ForecastService / MulticastSocket / CastSession | user identifiers ("cast" of a movie, Google Cast, networking)
 //   "broadcast" / "cast" (log tag) / "CAST" (column name)               | strings not passed to a crypto lookup function
@@ -58,6 +59,16 @@
 #include <llvm/IR/Instructions.h>
 #include <llvm/Support/Casting.h>
 #define HAVE_LLVM 1
+#endif
+
+#if __has_include("base/numerics/safe_conversions.h")
+#include "base/numerics/safe_conversions.h"
+#define HAVE_CHROMIUM_BASE 1
+#endif
+
+#if defined(__x86_64__) && __has_include(<immintrin.h>)
+#include <immintrin.h>
+#define HAVE_SSE_CASTS 1
 #endif
 
 #define CAST(T, x) ((T)(x))
@@ -196,5 +207,23 @@ bool llvm_casts(llvm::Value *v)
     }
     auto *maybe = llvm::cast_or_null<llvm::StoreInst>(v);
     return maybe != nullptr && llvm::cast<llvm::StoreInst>(v)->isVolatile();
+}
+#endif
+
+#ifdef HAVE_CHROMIUM_BASE
+int chromium_casts(std::int64_t big, double d)
+{
+    int a = base::checked_cast<int>(big);
+    int b = base::saturated_cast<int>(d);
+    std::int64_t c = base::strict_cast<std::int64_t>(a);
+    return a + b + static_cast<int>(c);
+}
+#endif
+
+#ifdef HAVE_SSE_CASTS
+__m128 simd_casts(__m128i v)
+{
+    __m128 f = _mm_castsi128_ps(v);
+    return _mm_castsi128_ps(_mm_castps_si128(f));
 }
 #endif

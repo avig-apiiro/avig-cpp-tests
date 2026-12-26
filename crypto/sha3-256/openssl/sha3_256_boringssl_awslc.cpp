@@ -74,3 +74,26 @@ std::vector<uint8_t> bssl_hkdf_extract_sha3_256(const std::vector<uint8_t> &ikm,
     prk.resize(len);
     return prk;
 }
+
+#if defined(OPENSSL_IS_AWSLC)
+// NOT SHA3-256: AWS-LC's Ethereum Keccak-256 (padding byte 0x01). Must not match the SHA3-256 rule.
+std::vector<uint8_t> awslc_ethereum_keccak256(const std::string &data)
+{
+    std::vector<uint8_t> out(EVP_MAX_MD_SIZE);
+    unsigned int len = 0;
+    EVP_Digest(data.data(), data.size(), out.data(), &len, EVP_keccak256(), nullptr);
+    out.resize(len);
+    return out;
+}
+#endif
+
+// NOT SHA3-256: SHAKE256 XOF (label SHAKE256).
+std::vector<uint8_t> bssl_shake256_64(const std::string &data)
+{
+    std::vector<uint8_t> out(64);
+    bssl::ScopedEVP_MD_CTX ctx;
+    EVP_DigestInit_ex(ctx.get(), EVP_shake256(), nullptr);
+    EVP_DigestUpdate(ctx.get(), data.data(), data.size());
+    EVP_DigestFinalXOF(ctx.get(), out.data(), out.size());
+    return out;
+}

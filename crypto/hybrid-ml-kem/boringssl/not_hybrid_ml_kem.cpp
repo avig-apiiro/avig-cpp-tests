@@ -2,15 +2,12 @@
 // Expected EncryptionAlgorithm usages:
 //   (none with Hybrid-ML-KEM)
 // Expected NOT detected:
-//   SSL_GROUP_MLKEM1024 / NID_ML_KEM_1024 / "MLKEM1024"         | pure ML-KEM-1024 TLS group (ML-KEM label)
+//   SSL_GROUP_MLKEM1024 / "MLKEM1024"                           | pure ML-KEM-1024 TLS group (ML-KEM label)
 //   MLKEM768_generate_key / MLKEM768_encap (openssl/mlkem)      | pure ML-KEM (ML-KEM label)
 //   EVP_hpke_mlkem768 / EVP_hpke_mlkem1024                      | pure ML-KEM HPKE KEMs (ML-KEM label)
 //   X25519_keypair / X25519 (openssl/curve25519)                | plain X25519 (EC label)
 //   EVP_hpke_x25519_hkdf_sha256                                 | DHKEM(X25519) (EC label)
 //   SSL_get_group_id / SSL_get_group_name                        | read the negotiated group
-//   "x25519mlkem768" in SSL_CTX_set1_groups_list                 | BoringSSL rejects lower case at run time; still the
-//                                                                 hybrid's intent, so a case-insensitive rule matching
-//                                                                 it is acceptable. Listed here only to document it.
 
 #include <openssl/curve25519.h>
 #include <openssl/hpke.h>

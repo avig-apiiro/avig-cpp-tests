@@ -8,7 +8,7 @@
 //   RSA | sign_pkcs1_tpl           | CryptoPP::RSASS<CryptoPP::PKCS1v15, CryptoPP::SHA384>::Signer | CryptoFunction=sign Padding=PKCS1Padding SignatureSpec=SHA384withRSA
 //   RSA | sign_pkcs1_typedef       | CryptoPP::RSASSA_PKCS1v15_SHA256_Signer                      | CryptoFunction=sign Padding=PKCS1Padding SignatureSpec=SHA256withRSA
 //   RSA | verify_pkcs1_sha1        | CryptoPP::RSASSA_PKCS1v15_SHA_Verifier (SHA = SHA-1)          | CryptoFunction=verify Padding=PKCS1Padding SignatureSpec=SHA1withRSA
-//   RSA | verify_pkcs1_md5         | CryptoPP::RSASSA_PKCS1v15_MD5_Verifier (needs CRYPTOPP_ENABLE_NAMESPACE_WEAK) | CryptoFunction=verify Padding=PKCS1Padding SignatureSpec=MD5withRSA
+//   RSA | verify_pkcs1_md5         | CryptoPP::Weak::RSASSA_PKCS1v15_MD5_Verifier (namespace Weak; needs CRYPTOPP_ENABLE_NAMESPACE_WEAK) | CryptoFunction=verify Padding=PKCS1Padding SignatureSpec=MD5withRSA
 //   RSA | sign_sha3                | CryptoPP::RSASS<CryptoPP::PKCS1v15, CryptoPP::SHA3_256>::Signer | CryptoFunction=sign Padding=PKCS1Padding SignatureSpec=SHA3-256withRSA
 //   RSA | sign_iso9796             | CryptoPP::RSASS_ISO<CryptoPP::SHA1>::Signer                  | CryptoFunction=sign (ISO 9796-2 / EMSA2 padding; SignatureSpec=SHA1withRSA)
 //   RSA | sign_alias_auto          | PssSigner = RSASS<PSS, SHA512>::Signer (using-alias + auto + unique_ptr<PK_Signer>) | CryptoFunction=sign Padding=PSS SignatureSpec=SHA512withRSA/PSS
@@ -86,7 +86,7 @@ bool verify_pkcs1_sha1(const CryptoPP::RSA::PublicKey& pub, const std::string& m
 
 bool verify_pkcs1_md5(const CryptoPP::RSA::PublicKey& pub, const std::string& msg, const std::string& sig)
 {
-    CryptoPP::RSASSA_PKCS1v15_MD5_Verifier verifier(pub);
+    CryptoPP::Weak::RSASSA_PKCS1v15_MD5_Verifier verifier(pub);
     return verifier.VerifyMessage(reinterpret_cast<const CryptoPP::byte*>(msg.data()), msg.size(),
                                   reinterpret_cast<const CryptoPP::byte*>(sig.data()), sig.size());
 }

@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.20)
+project(chacha20poly1305_openssl CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(OpenSSL 3.0 REQUIRED)
+add_library(chacha20poly1305_openssl OBJECT chacha20poly1305_evp.cpp not_chacha20poly1305.cpp)
+target_link_libraries(chacha20poly1305_openssl PRIVATE OpenSSL::Crypto OpenSSL::SSL)
+# chacha20poly1305_evp_aead_boringssl.cpp needs BoringSSL headers: set BORINGSSL_ROOT to a BoringSSL checkout.
+if(DEFINED BORINGSSL_ROOT)
+  add_library(chacha20poly1305_boringssl OBJECT chacha20poly1305_evp_aead_boringssl.cpp)
+  target_include_directories(chacha20poly1305_boringssl PRIVATE ${BORINGSSL_ROOT}/include)
+endif()

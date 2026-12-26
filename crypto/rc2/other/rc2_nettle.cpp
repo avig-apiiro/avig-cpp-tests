@@ -10,7 +10,6 @@
 //   RC2 | ecb_blocks              | struct arctwo_ctx (type; stretch)                         | -
 // Expected NOT detected:
 //   arcfour_set_key / arcfour_crypt / struct arcfour_ctx | RC4 (Nettle "arcfour"); differs from "arctwo" by 3 letters
-//   nettle_arcfour128                                     | RC4 meta cipher
 
 #include <nettle/arcfour.h>
 #include <nettle/arctwo.h>
@@ -80,6 +79,4 @@ void not_rc2_arcfour(const uint8_t key[16], uint8_t* data, size_t len)
     arcfour_ctx rc4;
     arcfour_set_key(&rc4, 16, key);
     arcfour_crypt(&rc4, len, data, data);
-    const nettle_cipher* meta = &nettle_arcfour128;
-    (void)meta;
 }

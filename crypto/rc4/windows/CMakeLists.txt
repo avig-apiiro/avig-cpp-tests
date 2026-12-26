@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(rc4_windows CXX)
+set(CMAKE_CXX_STANDARD 20)
+if(NOT WIN32)
+  message(FATAL_ERROR "Windows SDK (wincrypt.h, bcrypt.h, schannel.h) required")
+endif()
+add_library(rc4_windows OBJECT rc4_capi.cpp rc4_cng.cpp not_rc4.cpp)
+target_link_libraries(rc4_windows PRIVATE advapi32 crypt32 bcrypt)

@@ -22,6 +22,7 @@
 #include <bcrypt.h>
 #include <ncrypt.h>
 
+#include <algorithm>
 #include <vector>
 
 namespace

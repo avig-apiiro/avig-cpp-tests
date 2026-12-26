@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(rsa_windows CXX)
+set(CMAKE_CXX_STANDARD 20)
+if(NOT WIN32)
+  message(FATAL_ERROR "Windows CNG / CryptoAPI samples build only on Windows (or MinGW-w64)")
+endif()
+add_library(rsa_windows OBJECT rsa_cng.cpp rsa_capi.cpp not_rsa.cpp)
+target_link_libraries(rsa_windows PRIVATE bcrypt ncrypt advapi32 crypt32)

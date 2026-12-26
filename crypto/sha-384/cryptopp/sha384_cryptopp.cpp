@@ -139,7 +139,7 @@ std::string pkcs12_pbkdf_sha384(const std::string &password, const std::string &
     std::string key(32, '\0');
     kdf.DeriveKey(reinterpret_cast<CryptoPP::byte *>(&key[0]), key.size(), 1,
                   reinterpret_cast<const CryptoPP::byte *>(password.data()), password.size(),
-                  reinterpret_cast<const CryptoPP::byte *>(salt.data()), salt.size(), 2048);
+                  reinterpret_cast<const CryptoPP::byte *>(salt.data()), salt.size(), 2048, 0.0);
     return key;
 }
 

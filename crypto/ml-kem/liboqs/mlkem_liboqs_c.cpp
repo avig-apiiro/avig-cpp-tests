@@ -1,10 +1,9 @@
-// liboqs C API (open-quantum-safe/liboqs 0.15 / main) called from C++. Headers install flat under <oqs/...>; most code
+// liboqs C API (open-quantum-safe/liboqs 0.17.0 / main) called from C++. Headers install flat under <oqs/...>; most code
 // includes the umbrella <oqs/oqs.h>. Two shapes:
 //   1. Generic object API: OQS_KEM_new(<name>) then OQS_KEM_keypair / OQS_KEM_encaps / OQS_KEM_decaps on the object.
 //      The algorithm is ONLY the string argument of OQS_KEM_new: a macro OQS_KEM_alg_ml_kem_768 (= "ML-KEM-768") or a
-//      literal. Names are matched case-SENSITIVELY with strcasecmp? NO: OQS_KEM_new uses strcasecmp, so "ml-kem-768"
-//      also works (see RESEARCH.md). ML-KEM names: "ML-KEM-512" "ML-KEM-768" "ML-KEM-1024"; Kyber: "Kyber512"
-//      "Kyber768" "Kyber1024" (Kyber still present in liboqs 0.15 main but disabled by default since 0.14).
+//      literal. OQS_KEM_new compares with strcasecmp, so "ml-kem-768" works too. ML-KEM names: "ML-KEM-512"
+//      "ML-KEM-768" "ML-KEM-1024"; Kyber: "Kyber512" "Kyber768" "Kyber1024" (still built by default in liboqs 0.17.0).
 //   2. Per-algorithm functions: OQS_KEM_ml_kem_768_keypair / _encaps / _decaps (+ _derand, _new), and
 //      OQS_KEM_kyber_768_*. The level is in the symbol.
 // Expected EncryptionAlgorithm usages:
@@ -13,7 +12,7 @@
 //   ML-KEM | object_api_kyber       | OQS_KEM_new arg 1 OQS_KEM_alg_kyber_512    | ParameterSet=ML-KEM-512 (pre-standard Kyber512)
 //   ML-KEM | object_api_kyber_lit   | OQS_KEM_new arg 1 "Kyber768"               | ParameterSet=ML-KEM-768 (pre-standard Kyber768)
 //   ML-KEM | is_enabled             | OQS_KEM_alg_is_enabled arg 1 OQS_KEM_alg_ml_kem_512 | ParameterSet=ML-KEM-512 (capability probe; optional)
-//   ML-KEM | KemPtr unique_ptr      | OQS_KEM_new arg 1 OQS_KEM_alg_ml_kem_512 inside std::unique_ptr | ParameterSet=ML-KEM-512
+//   ML-KEM | make_kem_512           | OQS_KEM_new arg 1 OQS_KEM_alg_ml_kem_512 inside std::unique_ptr | ParameterSet=ML-KEM-512
 //   ML-KEM | direct_768             | OQS_KEM_ml_kem_768_keypair                 | ParameterSet=ML-KEM-768 CryptoFunction=keygen
 //   ML-KEM | direct_768             | OQS_KEM_ml_kem_768_encaps                  | ParameterSet=ML-KEM-768 CryptoFunction=encapsulate
 //   ML-KEM | direct_768             | OQS_KEM_ml_kem_768_decaps                  | ParameterSet=ML-KEM-768 CryptoFunction=decapsulate

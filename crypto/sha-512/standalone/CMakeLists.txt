@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.20)
+project(sha512_standalone CXX)
+set(CMAKE_CXX_STANDARD 20)
+# Vendored snippets: only declarations are shipped here, so these are compile-only object libraries.
+add_library(sha512_bitcoin OBJECT bitcoin/use_sha512.cpp)
+target_include_directories(sha512_bitcoin PRIVATE bitcoin)
+add_library(sha512_orlp OBJECT orlp-ed25519/use_sha512.cpp)
+add_library(sha512_ogay OBJECT ogay/use_sha512.cpp)
+add_library(sha512_standalone_negatives OBJECT not_sha512.cpp)
+target_include_directories(sha512_standalone_negatives PRIVATE . bitcoin)

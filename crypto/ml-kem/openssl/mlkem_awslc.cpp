@@ -11,6 +11,7 @@
 //   ML-KEM | import_public       | EVP_PKEY_kem_new_raw_public_key arg 1 NID_MLKEM768  | ParameterSet=ML-KEM-768
 //   ML-KEM | import_secret       | EVP_PKEY_kem_new_raw_secret_key arg 1 NID_MLKEM512  | ParameterSet=ML-KEM-512
 //   ML-KEM | import_both         | EVP_PKEY_kem_new_raw_key arg 1 NID_MLKEM1024        | ParameterSet=ML-KEM-1024
+//   ML-KEM | generic_helper_call | NID_MLKEM768 passed to own helper generate_kem | ParameterSet=ML-KEM-768 (only if the bare NID identifier is matched; optional)
 //   ML-KEM | kyber_r3_keygen     | EVP_PKEY_CTX_kem_set_params arg 2 NID_KYBER768_R3   | ParameterSet=ML-KEM-768 CryptoFunction=keygen (pre-standard Kyber, old AWS-LC)
 // Expected NOT detected:
 //   EVP_PKEY_CTX_new_id(EVP_PKEY_KEM, ..) | EVP_PKEY_KEM is any KEM; the NID that follows decides

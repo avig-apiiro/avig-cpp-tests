@@ -25,8 +25,6 @@
 #include <memory>
 #include <vector>
 
-namespace
-{
 struct DhmDeleter
 {
     void operator()(mbedtls_dhm_context* ctx) const
@@ -37,6 +35,8 @@ struct DhmDeleter
 };
 using DhmPtr = std::unique_ptr<mbedtls_dhm_context, DhmDeleter>;
 
+namespace
+{
 int set_group(mbedtls_dhm_context* dhm, const unsigned char* p, size_t pLen, const unsigned char* g, size_t gLen)
 {
     mbedtls_mpi P, G;

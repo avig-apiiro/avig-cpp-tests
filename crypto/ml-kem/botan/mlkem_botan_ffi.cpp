@@ -1,6 +1,6 @@
 // Botan 3 C FFI (<botan/ffi.h>), used from C++ by bindings and by code that wants a stable ABI.
 // ML-KEM is named by string arguments: algo "ML-KEM" + params "ML-KEM-512|768|1024" for botan_privkey_create, and the
-// mode string of botan_privkey_load_ml_kem / botan_pubkey_load_ml_kem (3.7+). The Kyber loaders
+// mode string of botan_privkey_load_ml_kem / botan_pubkey_load_ml_kem (3.6+). The Kyber loaders
 // botan_privkey_load_kyber / botan_pubkey_load_kyber (3.1+, deprecated) name Kyber in the symbol; the level is
 // inferred from the key length at runtime, so no ParameterSet is visible.
 // Expected EncryptionAlgorithm usages:

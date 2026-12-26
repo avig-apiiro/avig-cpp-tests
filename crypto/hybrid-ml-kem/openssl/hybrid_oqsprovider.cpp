@@ -1,8 +1,8 @@
-// oqs-provider (open-quantum-safe/oqs-provider, 0.10.x) loaded into OpenSSL 3.x. It adds hybrid ML-KEM KEMs and TLS
+// oqs-provider (open-quantum-safe/oqs-provider 0.12.0 / main) loaded into OpenSSL 3.x. It adds hybrid ML-KEM KEMs and TLS
 // groups under its own lower-case names, used through the same OpenSSL APIs (EVP_PKEY_CTX_new_from_name,
 // SSL_CTX_set1_groups_list). The prefix names the classical part: p256/p384/p521 = NIST curves, bp256/bp384/bp512 =
 // Brainpool, x25519/x448. It also registers X25519MLKEM768, SecP256r1MLKEM768, SecP256r1MLKEM512 and
-// SecP384r1MLKEM1024 when OpenSSL itself does not. Releases up to 0.6.x also had Kyber round-3 hybrids.
+// SecP384r1MLKEM1024 when OpenSSL itself does not. 0.6.0 still had Kyber round-3 hybrids; 0.12.0 does not.
 // Expected EncryptionAlgorithm usages:
 //   Hybrid-ML-KEM | oqs_keygen_x25519_mlkem512 | EVP_PKEY_CTX_new_from_name arg 2 "x25519_mlkem512"         | ParameterSet=ML-KEM-512 CryptoFunction=keygen
 //   Hybrid-ML-KEM | oqs_keygen_p384_mlkem768   | EVP_PKEY_Q_keygen arg 3 "p384_mlkem768"                      | ParameterSet=ML-KEM-768 CryptoFunction=keygen

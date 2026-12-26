@@ -11,7 +11,7 @@
 // Expected NOT detected:
 //   Botan::Pipe / Botan::Keyed_Filter | cipher-agnostic
 //   Botan::ENCRYPTION | direction enum
-// Checked against Botan 2.19.5 headers only (Botan 2 and Botan 3 headers cannot coexist in one include path).
+// Compile with Botan 2.19.x headers (-std=c++17); Botan 2 and Botan 3 headers cannot coexist in one include path.
 
 #include <botan/aes.h>
 #include <botan/cipher_mode.h>

@@ -15,6 +15,7 @@
 //   OSSL_PROVIDER_load(nullptr, "legacy")              | provider load only
 
 #include <openssl/evp.h>
+#include <openssl/provider.h>
 #include <openssl/ssl.h>
 #include <openssl/tls1.h>
 

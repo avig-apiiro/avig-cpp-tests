@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.20)
+project(md5_standalone CXX)
+set(CMAKE_CXX_STANDARD 20)
+# Each vendored snippet ships its own "md5.h"; build each variant with its own include dir, as a project would.
+foreach(variant rfc1321-bsd plumb deutsch openwall conte zedwood)
+  add_library(md5_${variant} OBJECT ${variant}/use_md5.cpp)
+  target_include_directories(md5_${variant} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/${variant})
+endforeach()
+find_package(Boost 1.66 REQUIRED)
+add_library(md5_boost_uuid OBJECT boost-uuid/use_md5.cpp not_md5.cpp)
+target_link_libraries(md5_boost_uuid PRIVATE Boost::headers)

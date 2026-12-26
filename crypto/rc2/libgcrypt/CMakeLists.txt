@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(rc2_libgcrypt CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(GCRYPT REQUIRED IMPORTED_TARGET libgcrypt)
+add_library(rc2_libgcrypt OBJECT rc2_gcrypt.cpp not_rc2.cpp)
+target_link_libraries(rc2_libgcrypt PRIVATE PkgConfig::GCRYPT)

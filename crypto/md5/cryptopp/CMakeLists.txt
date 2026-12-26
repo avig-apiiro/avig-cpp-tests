@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(md5_cryptopp CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(CRYPTOPP REQUIRED IMPORTED_TARGET libcrypto++)
+add_library(md5_cryptopp OBJECT md5_cryptopp.cpp md5_cryptopp_noweak.cpp not_md5.cpp)
+target_link_libraries(md5_cryptopp PRIVATE PkgConfig::CRYPTOPP)

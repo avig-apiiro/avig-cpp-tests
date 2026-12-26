@@ -7,7 +7,6 @@
 //   CryptoPP::HMAC<CryptoPP::SHA1>                 | HMAC with SHA-1
 //   CryptoPP::SHA256                               | other hash
 //   legacy::MD5                                    | a user type named MD5 outside namespace CryptoPP
-//   Weak::MD5::StaticAlgorithmName                 | not present here; a name query would not be a use
 
 #define CRYPTOPP_ENABLE_NAMESPACE_WEAK 1
 #include <cryptopp/hmac.h>

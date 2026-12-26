@@ -121,9 +121,9 @@ int fetch_into_unique_ptr(const unsigned char key[24], const unsigned char iv[8]
     return ok;
 }
 
-FetchedCipher fetch_from_constant()
+EVP_CIPHER *fetch_from_constant()
 {
-    return FetchedCipher(EVP_CIPHER_fetch(nullptr, kLegacyCipherName, nullptr));
+    return EVP_CIPHER_fetch(nullptr, kLegacyCipherName, nullptr);
 }
 
 const EVP_CIPHER *get_by_name()

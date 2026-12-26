@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(desede_cryptopp CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(CRYPTOPP REQUIRED IMPORTED_TARGET libcryptopp)
+add_library(desede_cryptopp OBJECT desede_cryptopp.cpp desede_cryptopp_mac_legacy.cpp not_desede.cpp)
+target_link_libraries(desede_cryptopp PRIVATE PkgConfig::CRYPTOPP)

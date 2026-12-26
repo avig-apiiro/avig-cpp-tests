@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(sha512_256_libsodium CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SODIUM REQUIRED IMPORTED_TARGET libsodium)
+add_library(sha512_256_libsodium OBJECT not_sha512_256.cpp)
+target_link_libraries(sha512_256_libsodium PRIVATE PkgConfig::SODIUM)

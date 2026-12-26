@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(sha512_cryptopp CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(CRYPTOPP REQUIRED IMPORTED_TARGET libcrypto++)
+add_library(sha512_cryptopp OBJECT sha512_cryptopp.cpp not_sha512.cpp)
+target_link_libraries(sha512_cryptopp PRIVATE PkgConfig::CRYPTOPP)

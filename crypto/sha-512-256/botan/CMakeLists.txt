@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.20)
+project(sha512_256_botan CXX)
+find_package(PkgConfig REQUIRED)
+
+pkg_check_modules(BOTAN3 IMPORTED_TARGET botan-3)
+if(BOTAN3_FOUND)
+    add_library(sha512_256_botan3 OBJECT sha512_256_botan3.cpp sha512_256_botan_ffi.cpp not_sha512_256.cpp)
+    target_compile_features(sha512_256_botan3 PRIVATE cxx_std_20)
+    target_link_libraries(sha512_256_botan3 PRIVATE PkgConfig::BOTAN3)
+endif()
+
+pkg_check_modules(BOTAN2 IMPORTED_TARGET botan-2)
+if(BOTAN2_FOUND)
+    add_library(sha512_256_botan2 OBJECT sha512_256_botan2_legacy.cpp)
+    target_compile_features(sha512_256_botan2 PRIVATE cxx_std_17)
+    target_link_libraries(sha512_256_botan2 PRIVATE PkgConfig::BOTAN2)
+endif()

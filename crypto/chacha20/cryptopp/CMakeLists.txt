@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(chacha20_cryptopp CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(CRYPTOPP REQUIRED IMPORTED_TARGET libcryptopp)
+add_library(chacha20_cryptopp OBJECT chacha20_cryptopp.cpp not_chacha20.cpp)
+target_link_libraries(chacha20_cryptopp PRIVATE PkgConfig::CRYPTOPP)

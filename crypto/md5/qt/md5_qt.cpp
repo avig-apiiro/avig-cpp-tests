@@ -22,6 +22,7 @@
 #include <QtCore/QByteArray>
 #include <QtCore/QCryptographicHash>
 #include <QtCore/QFile>
+#include <QtCore/QList>
 #include <QtCore/QMessageAuthenticationCode>
 #include <QtCore/QString>
 #include <QtNetwork/QPasswordDigestor>

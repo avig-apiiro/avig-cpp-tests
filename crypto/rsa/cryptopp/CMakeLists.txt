@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(rsa_cryptopp CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(CRYPTOPP REQUIRED IMPORTED_TARGET libcrypto++)
+add_library(rsa_cryptopp OBJECT rsa_cryptopp_encrypt.cpp rsa_cryptopp_sign.cpp not_rsa.cpp)
+target_link_libraries(rsa_cryptopp PRIVATE PkgConfig::CRYPTOPP)

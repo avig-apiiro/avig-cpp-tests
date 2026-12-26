@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(shake128_libgcrypt CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(GCRYPT REQUIRED IMPORTED_TARGET libgcrypt>=1.11)
+add_library(shake128_libgcrypt OBJECT shake128_gcrypt.cpp not_shake128.cpp)
+target_link_libraries(shake128_libgcrypt PRIVATE PkgConfig::GCRYPT)

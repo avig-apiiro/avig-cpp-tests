@@ -261,7 +261,7 @@ entries and `PSA_KEY_TYPE_DES` are gone; the PKCS12 PBE module (DES-based) was r
 2. `KeyLength`: other languages do not emit it for DESede and strength derivation ignores it. Emitting 112/168 is
    cheap where the symbol encodes keying (OpenSSL, Crypto++, Mbed TLS, CNG/CryptoAPI) and impossible for Botan.
 3. ANSI X9.19 retail MAC (Botan `"X9.19-MAC"`, Botan 2 `ANSI_X919_MAC`): single-DES CBC-MAC with a 2-key 3DES final
-   block. Java's DESede config counts the ISO 9797 MAC variants under DESede; for parity, count it as DESede
+   block. The Kotlin/Scala DESede configs count the DESede MAC variants (incl. ISO 9797 ALG1) under DESede; for parity, count it as DESede
    (CryptoFunction=mac). No sample written.
 4. `mbedtls_des3_init` / `mbedtls_des3_free` / `mbedtls_des3_context`: they name 3DES but carry no properties. The
    samples expect `init` and not `free`; matching every `mbedtls_des3_*` is simpler and acceptable.
@@ -326,9 +326,9 @@ All with `c++ -std=c++20 -fsyntax-only -Wall` (Apple clang):
 - LibreSSL: https://github.com/libressl/openbsd/blob/master/src/lib/libcrypto/evp/evp.h , src/lib/libcrypto/des/des.h
 - wolfSSL: https://github.com/wolfSSL/wolfssl/blob/master/wolfssl/wolfcrypt/des3.h , wolfssl/openssl/evp.h
 - Windows: https://github.com/mingw-w64/mingw-w64/tree/master/mingw-w64-headers/include (`bcrypt.h`, `ncrypt.h`,
-  `wincrypt.h`); https://learn.microsoft.com/windows/win32/seccng/cng-algorithm-identifiers ;
-  https://learn.microsoft.com/windows/win32/seccng/cng-algorithm-pseudo-handles ;
-  https://learn.microsoft.com/windows/win32/seccrypto/alg-id
+  `wincrypt.h`); https://learn.microsoft.com/en-us/windows/win32/seccng/cng-algorithm-identifiers ;
+  https://learn.microsoft.com/en-us/windows/win32/seccng/cng-algorithm-pseudo-handles ;
+  https://learn.microsoft.com/en-us/windows/win32/seccrypto/alg-id
 - Crypto++: https://github.com/weidai11/cryptopp/blob/master/des.h , des.cpp, default.h, modes.h, cmac.h, cbcmac.h
 - Mbed TLS: https://github.com/Mbed-TLS/mbedtls/blob/mbedtls-3.6/include/mbedtls/des.h , include/mbedtls/cipher.h,
   library/cipher_wrap.c, library/cipher.c, include/psa/crypto_values.h;

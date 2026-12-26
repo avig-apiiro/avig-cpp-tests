@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(rc2_windows CXX)
+set(CMAKE_CXX_STANDARD 20)
+if(NOT WIN32)
+  message(FATAL_ERROR "Windows SDK samples: build on Windows or with a mingw-w64 toolchain")
+endif()
+add_library(rc2_windows OBJECT rc2_capi.cpp rc2_cng.cpp not_rc2.cpp)
+target_link_libraries(rc2_windows PRIVATE bcrypt ncrypt crypt32 advapi32)

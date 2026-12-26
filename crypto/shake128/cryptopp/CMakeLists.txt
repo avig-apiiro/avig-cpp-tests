@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(shake128_cryptopp CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(CRYPTOPP REQUIRED IMPORTED_TARGET libcrypto++)
+add_library(shake128_cryptopp OBJECT shake128_cryptopp.cpp not_shake128.cpp)
+target_link_libraries(shake128_cryptopp PRIVATE PkgConfig::CRYPTOPP)

@@ -23,6 +23,7 @@
 #include <mbedtls/ssl_ciphersuites.h>
 #include <psa/crypto.h>
 
+#include <algorithm>
 #include <array>
 #include <string>
 
@@ -61,7 +62,11 @@ bool sha256_compiled_in()
 #endif
 }
 
-const int kAllowedSuites[] = {MBEDTLS_TLS1_3_AES_128_GCM_SHA256, 0};
+const int *allowed_suites()
+{
+    static const int suites[] = {MBEDTLS_TLS1_3_AES_128_GCM_SHA256, 0};
+    return suites;
+}
 
 psa_status_t psa_sha512_256(const uint8_t *in, size_t n, uint8_t *out, size_t out_size, size_t *len)
 {

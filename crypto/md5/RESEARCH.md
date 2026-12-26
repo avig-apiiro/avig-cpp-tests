@@ -157,8 +157,8 @@ Includes: `windows`, `wincrypt`, `bcrypt`, `ncrypt`. All names are macros in the
   `BCryptOpenAlgorithmProvider(&hAlg, BCRYPT_MD5_ALGORITHM, impl, flags)` - with flags
   `BCRYPT_ALG_HANDLE_HMAC_FLAG` it is HMAC-MD5; as `BCRYPT_PKCS1_PADDING_INFO::pszAlgId` for RSA-PKCS#1 signing; as
   arg 0 of `CryptHashCertificate2(L"MD5", ...)`; as `BCRYPT_KDF_HASH_ALGORITHM` buffer value for `BCryptDeriveKey`.
-  Code also writes the literal `L"MD5"` (CNG matches algorithm ids case-insensitively in practice; documented only as
-  the macro values).
+  Code also writes the literal `L"MD5"` (case sensitivity of CNG algorithm ids is not documented; match the literal
+  case-insensitively to be safe).
 - CNG pseudo-handles (Windows 10+): `BCRYPT_MD5_ALG_HANDLE` (0x21) and `BCRYPT_HMAC_MD5_ALG_HANDLE` (0x91), used as
   arg 0 of `BCryptHash`, `BCryptCreateHash`, `BCryptDeriveKeyPBKDF2` (PBKDF2-HMAC-MD5).
 

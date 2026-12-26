@@ -280,7 +280,8 @@ and RC4 together).
   as argument of `gnutls_x509_privkey_export_pkcs8` (index 3) / `gnutls_pkcs12_bag_encrypt` (index 2).
 - PKCS#11 / NSS: argument or `CK_MECHANISM.mechanism` value `^CKM_(RC2_(KEY_GEN|ECB|CBC|CBC_PAD|MAC|MAC_GENERAL)|PBE_SHA1_RC2_(40|128)_CBC|NSS_PBE_SHA1_(40|128)_BIT_RC2_CBC)$`,
   `CKK_RC2`, NSS `SEC_OID_RC2_CBC`, `SEC_OID_PKCS12_(V2_)?PBE_WITH_SHA1_AND_(40|128)_BIT_RC2_CBC` (common args:
-  `PK11_CipherOp`/`PK11_KeyGen` mechanism, `SEC_PKCS7CreateEncryptedData`, `SEC_PKCS12AddKeyForCert`). Lower priority.
+  `PK11_KeyGen` / `PK11_CreateContextBySymKey` (mechanism at index 1 / 0), `SEC_PKCS7CreateEncryptedData` (SECOidTag at
+  index 0), `SEC_PKCS12AddKeyForCert`). Lower priority.
 
 ## Other implementations
 
@@ -296,8 +297,9 @@ Facts only, no samples:
   is end-of-life since 2018.
 - **Poco::Crypto**: wraps OpenSSL; RC2 appears only as an OpenSSL name string (`Poco::Crypto::CipherKey("rc2-cbc",
   ...)`, `"RC2-40-CBC"`), covered by the OpenSSL string regex if Poco's `CipherKey` constructor is added as a method.
-- **Not implemented**: Mbed TLS (no RC2 at all, 2.x-4.x), libsodium, Qt (`QCryptographicHash` is hashes only),
-  Abseil, Boost.
+- **Not implemented**: Mbed TLS (no RC2 cipher in 2.x-4.x; `mbedtls/oid.h` only defines the OID byte strings
+  `MBEDTLS_OID_PKCS5_PBE_(MD5|SHA1)_RC2_CBC`, `MBEDTLS_OID_PKCS12_PBE_SHA1_RC2_(40|128)_CBC` - not a usage), libsodium,
+  Qt (`QCryptographicHash` is hashes only), Abseil, Boost.
 
 ## Compile checks
 

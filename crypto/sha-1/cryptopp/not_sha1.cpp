@@ -8,7 +8,6 @@
 //   CryptoPP::SHACAL2                            | block cipher whose name starts with "SHA"
 //   CryptoPP::RIPEMD160                          | other 160-bit hash
 //   CryptoPP::HMAC<CryptoPP::SHA256>             | HMAC with SHA-256
-//   CryptoPP::DefaultEncryptorWithMAC            | Crypto++ 6+ default uses SHA-256; the Legacy* variants use SHA-1 implicitly (not named)
 //   git::Sha1 / ObjectId::sha1                   | user types/fields named Sha1 outside namespace CryptoPP
 
 #include <cryptopp/hmac.h>

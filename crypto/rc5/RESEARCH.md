@@ -19,7 +19,7 @@ OpenSSL `NID_rc5_cbc`; LibTomCrypt `rc5_desc`). Traps: RC2, RC4 and RC6 (all hav
 ## Libraries chosen
 
 GitHub code-search hit counts (`language:C++`, 2026-12-26; vendored copies of library headers inflate all of them):
-`RC5_32_set_key` 724, `EVP_rc5_32_12_16_cbc` 55, `"RC5-CBC"` 124, `RC5Encryption` 1174 (mostly non-Crypto++ user classes),
+`RC5_32_set_key` 724, `EVP_rc5_32_12_16_cbc` 55, `"RC5-CBC"` 124, `RC5Encryption` 1174 (includes unrelated user classes of that name),
 `cryptopp/rc5.h` 161, `CryptoPP::RC5` 48, `CKM_RC5_CBC` 112, `rc5_setup` 42, `rc5_desc` 5, `Botan::RC5` 0.
 
 | Library | Version checked | Headers (as LIM sees them) | Why chosen |
@@ -46,8 +46,8 @@ Considered, not sampled (no RC5 implementation unless stated):
 
 Samples: `openssl/rc5_evp.cpp`, `openssl/rc5_lowlevel.cpp`, `openssl/not_rc5.cpp`.
 
-- **Build gate**: RC5 is in OpenSSL's default-disabled list (`Configure`: `"rc5" => "default"`), so every distro build
-  (Debian `no-rc5`, Fedora, Homebrew) defines `OPENSSL_NO_RC5`. Real code wraps every RC5 use in `#ifndef OPENSSL_NO_RC5`
+- **Build gate**: RC5 is in OpenSSL's default-disabled list (`Configure`: `"rc5" => "default"`), so stock builds
+  (Homebrew verified locally) define `OPENSSL_NO_RC5`. Real code wraps every RC5 use in `#ifndef OPENSSL_NO_RC5`
   (and `evp.h` hides the getters behind it). **Detection must look inside preprocessor-conditional blocks.**
 - Only RC5-32 exists. Default rounds 12, settable to 8, 12 or 16 only; default key length 16 bytes, variable 0..255.
 - EVP getters (`openssl/evp`), symbol names the algorithm and mode; not deprecated, but need the `legacy` provider in

@@ -25,7 +25,7 @@
 //   AES | generic_by_values       | mbedtls_cipher_info_from_values MBEDTLS_CIPHER_ID_AES | KeyLength=192 Mode=CTR (MBEDTLS_MODE_CTR)
 //   AES | cmac_tag                | mbedtls_cipher_info_from_type MBEDTLS_CIPHER_AES_128_ECB | KeyLength=128 CryptoFunction=MAC (AES-CMAC)
 //   AES | cmac_prf                | mbedtls_aes_cmac_prf_128                | CryptoFunction=MAC (AES-CMAC-PRF-128, RFC 4615)
-//   AES | AesCtx RAII             | mbedtls_aes_init                        | (context init; acceptable as AES signal, the setkey call carries KeyLength)
+//   AES | AesCtx::AesCtx          | mbedtls_aes_init                        | (context init; acceptable as AES signal, the setkey call carries KeyLength)
 // Expected NOT detected:
 //   mbedtls_gcm_init / mbedtls_gcm_crypt_and_tag / mbedtls_ccm_encrypt_and_tag / mbedtls_nist_kw_wrap | cipher-agnostic; AES is in the *_setkey argument
 //   mbedtls_cipher_setup / mbedtls_cipher_setkey / mbedtls_cipher_crypt / mbedtls_cipher_set_padding_mode | generic

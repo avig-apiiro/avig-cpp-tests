@@ -150,6 +150,11 @@ using CipherGetter = const EVP_CIPHER *(*)();
 constexpr CipherGetter kLegacyGetter = &EVP_des_ede3_cbc;
 const std::array<CipherGetter, 2> kGetters{EVP_des_ede3_ecb, EVP_des_ede_cbc};
 
+const EVP_CIPHER *pick_getter(size_t index)
+{
+    return index < kGetters.size() ? kGetters[index]() : kLegacyGetter();
+}
+
 class LegacyBox
 {
 public:

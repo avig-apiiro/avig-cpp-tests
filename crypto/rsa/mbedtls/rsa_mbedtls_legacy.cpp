@@ -7,7 +7,7 @@
 // Expected EncryptionAlgorithm usages:
 //   RSA | gen                      | mbedtls_rsa_init / mbedtls_rsa_gen_key           | CryptoFunction=keygen KeyLength=2048 (gen_key arg 4), exponent arg 5
 //   RSA | encrypt_oaep_sha256      | mbedtls_rsa_set_padding arg 2 MBEDTLS_RSA_PKCS_V21 arg 3 MBEDTLS_MD_SHA256 | Padding=OAEPWithSHA-256AndMGF1Padding
-//   RSA | encrypt_oaep_sha256      | mbedtls_rsa_rsaes_oaep_encrypt                   | CryptoFunction=encrypt Padding=OAEPWithSHA-256AndMGF1Padding (hash from set_padding; SHA-1 if none set? no: NONE -> error)
+//   RSA | encrypt_oaep_sha256      | mbedtls_rsa_rsaes_oaep_encrypt                   | CryptoFunction=encrypt Padding=OAEPWithSHA-256AndMGF1Padding (OAEP hash = hash_id from mbedtls_rsa_set_padding in the same function)
 //   RSA | decrypt_pkcs1            | mbedtls_rsa_rsaes_pkcs1_v15_decrypt              | CryptoFunction=decrypt Padding=PKCS1Padding
 //   RSA | encrypt_dispatch_v15     | mbedtls_rsa_pkcs1_encrypt (ctx default V15)      | CryptoFunction=encrypt Padding=PKCS1Padding (context default is PKCS_V15)
 //   RSA | raw_ops                  | mbedtls_rsa_public                              | CryptoFunction=encrypt Padding=NoPadding (raw)

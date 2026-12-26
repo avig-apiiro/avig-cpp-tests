@@ -8,7 +8,7 @@
 //   L"SHA3-512" (BCRYPT_SHA3_512_ALGORITHM in the Windows SDK) | SHA3-512 by name
 //   szOID_RSA_SHA512RSA / szOID_ECDSA_SHA512 compared with SignatureAlgorithm.pszObjId | signature-OID inspection, no hashing
 //   BCRYPT_ECDSA_P521_ALGORITHM / BCRYPT_ECDH_P521_ALGORITHM | the P-521 curve (EC label); 521, not 512
-//   CRYPT_STRING_BASE64 / the number 512 in a key-size argument | unrelated "512" (e.g. RSA-512 key bits in CryptGenKey)
+//   CryptGenKey(prov, AT_SIGNATURE, 512u << 16, ...) | a 512-bit RSA key size (RSA label), unrelated to SHA-512
 //   sha512Column / L"sha512" registry value name | identifiers/strings containing "sha512"
 
 #include <windows.h>

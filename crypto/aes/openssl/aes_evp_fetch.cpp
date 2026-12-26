@@ -12,8 +12,8 @@
 //   AES | fetch_wrap               | EVP_CIPHER_fetch "AES-256-WRAP-PAD"     | KeyLength=256 Mode=KWP
 //   AES | fetch_wrap               | EVP_CIPHER_fetch "id-aes192-wrap"       | KeyLength=192 Mode=KW
 //   AES | fetch_xts                | EVP_CIPHER_fetch "AES-128-XTS"          | KeyLength=128 Mode=XTS
-//   AES | FetchedCipher (unique_ptr)| EVP_CIPHER_fetch "AES-192-CTR"         | KeyLength=192 Mode=CTR
-//   AES | kCipherName constant     | EVP_CIPHER_fetch kCipherName="AES-128-OCB" | KeyLength=128 Mode=OCB (name via constexpr constant)
+//   AES | fetch_ctr_owned          | EVP_CIPHER_fetch "AES-192-CTR"          | KeyLength=192 Mode=CTR (unique_ptr<EVP_CIPHER> wrapper)
+//   AES | fetch_ocb_constant       | EVP_CIPHER_fetch kCipherName="AES-128-OCB" | KeyLength=128 Mode=OCB (name via constexpr constant)
 //   AES | by_name_legacy           | EVP_get_cipherbyname "aes-256-ofb"      | KeyLength=256 Mode=OFB (1.1.x-compatible lookup)
 //   AES | by_name_legacy           | EVP_get_cipherbyname "AES-128-CFB8"     | KeyLength=128 Mode=CFB8
 //   AES | by_nid                   | EVP_get_cipherbynid NID_aes_256_ecb     | KeyLength=256 Mode=ECB (NID constant)

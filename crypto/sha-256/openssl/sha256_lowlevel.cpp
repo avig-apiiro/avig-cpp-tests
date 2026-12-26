@@ -17,6 +17,7 @@
 //   SHA256_DIGEST_LENGTH                | size constant only
 //   RSA_sign itself                     | RSA label (key type), the hash comes from the NID argument
 
+#include <openssl/obj_mac.h>
 #include <openssl/rsa.h>
 #include <openssl/sha.h>
 

@@ -149,7 +149,7 @@ std::vector<unsigned char> sha256_from_constant(const std::string &data)
 }
 
 using DigestGetter = const EVP_MD *(*)();
-const DigestGetter sha256_getter = &EVP_sha256;
+DigestGetter sha256_getter = &EVP_sha256;
 
 std::vector<unsigned char> certificate_sha256_fingerprint(const X509 *cert)
 {

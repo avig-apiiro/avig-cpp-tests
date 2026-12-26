@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(chacha20_libsodium CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SODIUM REQUIRED IMPORTED_TARGET libsodium)
+add_library(chacha20_libsodium OBJECT chacha20_sodium.cpp not_chacha20.cpp)
+target_link_libraries(chacha20_libsodium PRIVATE PkgConfig::SODIUM)

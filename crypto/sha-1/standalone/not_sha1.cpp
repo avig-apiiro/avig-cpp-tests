@@ -3,13 +3,13 @@
 // Expected EncryptionAlgorithm usages:
 //   (none with label SHA-1)
 // Expected NOT detected:
-//   boost::uuids::name_generator_sha1 / name_generator / name_generator_latest | UUID v5 (SHA-1 internally); not counted
-//                                         | in other LIM languages (Java/Python UUID helpers are not in any config)
-//   boost::uuids::random_generator / string_generator | other UUID generators
-//   SHA0Init / SHA0Update / SHA0Final        | SHA-0 (FIPS 180, withdrawn) - same shape, different algorithm
+//   boost::uuids::name_generator_sha1        | UUID v5 (SHA-1 internally; also `name_generator`, an alias for it); not counted
+//                                            | in other LIM languages (Java/Python UUID helpers are not in any config)
+//   boost::uuids::string_generator           | UUID string parser
+//   SHA0Init                                 | SHA-0 (FIPS 180, withdrawn) - same shape, different algorithm
 //   GitObjectId / git_oid-like structs, `sha1` fields, parse_sha1_hex() | git object ids: hex identifiers, no hashing
 //   "sha1" / "X-Hub-Signature" strings       | protocol/config strings
-//   sha1 (user function, not from sha1.h)    | a project helper named sha1 that hashes with SHA-256 (name-only rules over-match)
+//   sha1 (user function, not from sha1.h)    | a project helper named sha1 that is not SHA-1 (name-only rules over-match)
 
 #include <boost/uuid/name_generator_sha1.hpp>
 #include <boost/uuid/string_generator.hpp>
@@ -17,6 +17,7 @@
 
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <string>
 
 boost::uuids::uuid stable_id_v5(const std::string &name)

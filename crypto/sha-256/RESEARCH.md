@@ -300,7 +300,7 @@ by name; leave them out. `SHA256AutoDetect()` selects an implementation and hash
   `EVP_get_digestbyname`), `NID_sha256WithRSAEncryption`, `NID_ecdsa_with_SHA256`, `NID_dsa_with_SHA256`,
   `szOID_RSA_SHA256RSA`, `szOID_ECDSA_SHA256`, `CryptoPP::RSASSA_PKCS1v15_SHA256_Signer`, `EVP_aes_128_cbc_hmac_sha256`
   / `EVP_aes_256_cbc_hmac_sha256` (stitched AES cipher, AES label), BoringSSL `EVP_aead_aes_*_ctr_hmac_sha256`,
-  `EVP_hpke_*_hkdf_sha256` (HPKE; optional), SLH-DSA `"SLH-DSA-SHA2-128s"` and `"...-WITH-SHA256"` (SLH-DSA label).
+  `EVP_hpke_*_hkdf_sha256` (HPKE; optional), SLH-DSA `"SLH-DSA-SHA2-128s"` and `"...-WITH-SHA256"` (SLH-DSA parameter sets, not SHA-256).
 - **TLS cipher-suite names**: `"TLS_AES_128_GCM_SHA256"`, `"ECDHE-RSA-AES128-SHA256"` in
   `SSL_CTX_set_ciphersuites` / `SSL_CTX_set_cipher_list`, `MBEDTLS_TLS1_3_AES_128_GCM_SHA256`, Botan TLS policy
   strings. TLS configuration, not a hash call.
@@ -402,7 +402,7 @@ Facts only (identifiers verified against headers as noted), no samples:
   update/final`, `crypto_auth_hmacsha256_keygen` (mac); `crypto_kdf_hkdf_sha256_extract[_init/_update/_final]`,
   `crypto_kdf_hkdf_sha256_expand`, `crypto_kdf_hkdf_sha256_keygen` (KDF). Exclude `*_bytes`, `*_statebytes`,
   `*_keybytes`, `*_bytes_min/max`. Note `crypto_hash_sha256` is SHA-256 but `crypto_generichash` is BLAKE2b.
-- **Poco** (`Poco/SHA2Engine`, Poco 1.12+): `Poco::SHA2Engine` with `ALGORITHM::SHA_256` - **the default
+- **Poco** (`Poco/SHA2Engine`, Poco `main` header): `Poco::SHA2Engine` with `ALGORITHM::SHA_256` - **the default
   constructor argument is `SHA_256`**, so `Poco::SHA2Engine engine;` is SHA-256 with no "256" text; also class
   `Poco::SHA2Engine256`; `Poco::HMACEngine<Poco::SHA2Engine256>` (mac). Traps: `SHA2Engine(SHA_224|SHA_384|SHA_512|
   SHA_512_224|SHA_512_256)`, `SHA2Engine224/384/512`. `Poco::Crypto::DigestEngine("SHA256")` takes OpenSSL names

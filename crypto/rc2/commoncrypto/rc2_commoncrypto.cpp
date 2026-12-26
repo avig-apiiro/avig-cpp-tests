@@ -1,5 +1,5 @@
 // Expected EncryptionAlgorithm usages:
-//   RC2 | one_shot_cbc               | kCCAlgorithmRC2 (CCCrypt, no kCCOptionECBMode)              | KeyLength=128 (kCCKeySizeMaxRC2 is 128 BYTES, key here is 16) Mode=CBC Padding=PKCS7
+//   RC2 | one_shot_cbc               | kCCAlgorithmRC2 (CCCrypt, no kCCOptionECBMode)              | KeyLength=128 (keyLength argument 16 bytes) Mode=CBC Padding=PKCS7
 //   RC2 | one_shot_ecb               | kCCAlgorithmRC2 (CCCrypt, kCCOptionECBMode)                 | Mode=ECB
 //   RC2 | streaming_cryptor          | kCCAlgorithmRC2 (CCCryptorCreate)                           | Mode=CBC
 //   RC2 | with_mode_cfb              | kCCAlgorithmRC2 (CCCryptorCreateWithMode, kCCModeCFB)        | Mode=CFB
@@ -81,5 +81,5 @@ CCAlgorithm constexpr_alg()
 
 size_t block_and_key_sizes()
 {
-    return kCCBlockSizeRC2 + kCCKeySizeMinRC2 + kCCKeySizeMaxRC2;
+    return static_cast<size_t>(kCCBlockSizeRC2) + static_cast<size_t>(kCCKeySizeMinRC2) + static_cast<size_t>(kCCKeySizeMaxRC2);
 }

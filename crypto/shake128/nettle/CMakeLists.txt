@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(shake128_nettle CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(NETTLE REQUIRED IMPORTED_TARGET nettle>=3.10)
+add_library(shake128_nettle OBJECT shake128_nettle.cpp not_shake128.cpp)
+target_link_libraries(shake128_nettle PRIVATE PkgConfig::NETTLE)

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(cast_nettle CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(NETTLE REQUIRED IMPORTED_TARGET nettle)
+add_library(cast_nettle OBJECT cast_nettle.cpp not_cast.cpp)
+target_link_libraries(cast_nettle PRIVATE PkgConfig::NETTLE)

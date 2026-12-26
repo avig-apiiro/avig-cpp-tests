@@ -29,7 +29,7 @@ struct CipherCloser {
     }
 };
 
-using CipherPtr = std::unique_ptr<gcry_cipher_hd, CipherCloser>;
+using CipherPtr = std::unique_ptr<gcry_cipher_handle, CipherCloser>;
 
 }
 

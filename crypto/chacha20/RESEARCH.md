@@ -195,9 +195,10 @@ with a `Rounds=` note. There is no `Rounds` property in LIM today.
 Language `CPlusPlus`, Types `["EncryptionAlgorithm"]`, `AdditionalProperties: {"algorithm": "ChaCha20", "KeyLength": "256"}`.
 `Imports` alone should only be used for headers that contain nothing but ChaCha20 (`openssl/chacha` on BoringSSL,
 `sodium/crypto_stream_chacha20`, `sodium/crypto_stream_xchacha20`, `mbedtls/chacha20`, `botan/chacha`,
-`wolfssl/wolfcrypt/chacha`, `nettle/chacha`). Never import-match `openssl/evp`, `sodium`, `cryptopp/chacha` alone
-(it is fine, it only holds ChaCha classes, but `ChaCha20Poly1305` users include it too via `chachapoly.h`),
-`botan/*`, `mbedtls/cipher`, `psa/crypto`, `gcrypt`.
+`cryptopp/chacha`, `wolfssl/wolfcrypt/chacha`, `nettle/chacha`). On LibreSSL `openssl/chacha` also declares
+`CRYPTO_hchacha_20`, which is harmless as an import hit. Never import-match umbrella or multi-algorithm headers:
+`openssl/evp`, `sodium`, `botan/stream_cipher`, `botan/cipher_mode`, `botan/ffi`, `mbedtls/cipher`, `psa/crypto`,
+`gcrypt`.
 
 | Library | Methods (Import + Class + Name) | Arguments (string/enum named) |
 |---|---|---|
@@ -241,17 +242,15 @@ All with `c++ -std=c++20 -fsyntax-only -Wall`:
 
 - OpenSSL: `/opt/homebrew/opt/openssl@3/include/openssl/{evp,obj_mac,ssl,tls1,hpke}.h` (3.5.2);
   https://github.com/openssl/openssl/blob/master/providers/implementations/include/prov/names.h ;
-  https://github.com/openssl/openssl/blob/master/crypto/core_namemap.c ; https://docs.openssl.org/3.5/man3/EVP_chacha20/
+  https://github.com/openssl/openssl/blob/master/crypto/core_namemap.c
 - LibreSSL: https://github.com/libressl/openbsd/blob/master/src/lib/libcrypto/chacha/chacha.h ,
   https://github.com/libressl/openbsd/blob/master/src/lib/libcrypto/evp/evp.h
 - BoringSSL: https://github.com/google/boringssl/blob/main/include/openssl/chacha.h ,
   https://github.com/google/boringssl/blob/main/include/openssl/aead.h
 - wolfSSL: https://github.com/wolfSSL/wolfssl/blob/master/wolfssl/wolfcrypt/chacha.h ,
   https://github.com/wolfSSL/wolfssl/blob/master/wolfssl/openssl/evp.h
-- libsodium: https://github.com/jedisct1/libsodium/tree/master/src/libsodium/include/sodium ;
-  https://doc.libsodium.org/advanced/stream_ciphers/chacha20 , https://doc.libsodium.org/advanced/stream_ciphers/xchacha20
-- Crypto++: https://github.com/weidai11/cryptopp/blob/master/chacha.h , chacha.cpp, chachapoly.h, salsa.h;
-  https://www.cryptopp.com/wiki/ChaCha20
+- libsodium: https://github.com/jedisct1/libsodium/tree/master/src/libsodium/include/sodium
+- Crypto++: https://github.com/weidai11/cryptopp/blob/master/chacha.h , chacha.cpp, chachapoly.h, salsa.h
 - Botan: https://github.com/randombit/botan/blob/master/src/lib/stream/stream_cipher.cpp ,
   src/lib/stream/chacha/{chacha.h,chacha.cpp,info.txt}, src/lib/modes/cipher_mode.cpp, src/lib/modes/aead/aead.cpp,
   src/lib/ffi/{ffi.h,ffi_cipher.cpp}, src/lib/utils/algorithm_spec.cpp, doc/migration_guide.rst;

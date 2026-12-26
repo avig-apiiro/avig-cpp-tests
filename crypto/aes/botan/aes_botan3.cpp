@@ -25,7 +25,7 @@
 //   AES | key_wrap                 | Botan::rfc3394_keyunwrap                            | Mode=KW (AES implied)
 //   AES | macs                     | Botan::MessageAuthenticationCode::create "CMAC(AES-128)" | KeyLength=128 CryptoFunction=MAC
 //   AES | macs                     | Botan::MessageAuthenticationCode::create_or_throw "GMAC(AES-256)" | KeyLength=256 CryptoFunction=MAC
-//   AES | kDefaultSpec             | Botan::Cipher_Mode::create kDefaultSpec="AES-256/GCM" | KeyLength=256 Mode=GCM (constexpr string constant)
+//   AES | default_mode             | Botan::Cipher_Mode::create kDefaultSpec="AES-256/GCM" | KeyLength=256 Mode=GCM (constexpr string constant)
 //   AES | legacy_direction         | Botan::Cipher_Mode::create "AES-128/CBC/PKCS7"      | KeyLength=128 Mode=CBC (Cipher_Dir::ENCRYPTION deprecated alias)
 // Expected NOT detected:
 //   Botan::nist_key_wrap / nist_key_unwrap | cipher-agnostic (takes a BlockCipher); the AES signal is the BlockCipher::create call

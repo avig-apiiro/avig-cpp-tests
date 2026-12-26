@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.20)
+project(desede_botan CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+# Botan 3 for the Botan 3 and FFI samples; desede_botan2.cpp needs a separate build against botan-2.
+pkg_check_modules(BOTAN3 REQUIRED IMPORTED_TARGET botan-3)
+add_library(desede_botan3 OBJECT desede_botan3.cpp desede_botan_ffi.cpp not_desede.cpp)
+target_link_libraries(desede_botan3 PRIVATE PkgConfig::BOTAN3)
+pkg_check_modules(BOTAN2 IMPORTED_TARGET botan-2)
+if(BOTAN2_FOUND)
+    add_library(desede_botan2 OBJECT desede_botan2.cpp)
+    target_link_libraries(desede_botan2 PRIVATE PkgConfig::BOTAN2)
+endif()

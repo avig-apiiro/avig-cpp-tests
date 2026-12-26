@@ -1,5 +1,5 @@
 // Windows CNG (bcrypt.h). The algorithm is named by the wide-string identifier BCRYPT_RC4_ALGORITHM (L"RC4") passed to
-// BCryptOpenAlgorithmProvider, often written as the literal L"RC4" (CNG compares algorithm ids case-insensitively),
+// BCryptOpenAlgorithmProvider, often written as the literal L"RC4",
 // or by the Windows 10+ pseudo-handle BCRYPT_RC4_ALG_HANDLE passed straight to BCryptGenerateSymmetricKey.
 // Key length is the runtime cbSecret of BCryptGenerateSymmetricKey (bytes). There is no chaining mode for RC4
 // (BCRYPT_CHAINING_MODE does not apply).

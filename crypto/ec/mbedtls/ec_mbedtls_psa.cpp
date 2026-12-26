@@ -93,4 +93,4 @@ mbedtls_svc_key_id_t psa_key_agreement_v13(mbedtls_svc_key_id_t own, const uint8
 }
 #endif
 
-constexpr psa_algorithm_t kEcdhHkdfSha256 = PSA_ALG_KEY_AGREEMENT(PSA_ALG_ECDH, PSA_ALG_HKDF(PSA_ALG_SHA_256));
+inline constexpr psa_algorithm_t kEcdhHkdfSha256 = PSA_ALG_KEY_AGREEMENT(PSA_ALG_ECDH, PSA_ALG_HKDF(PSA_ALG_SHA_256));

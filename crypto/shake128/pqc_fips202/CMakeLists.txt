@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.20)
+project(shake128_pqc_fips202 CXX)
+set(CMAKE_CXX_STANDARD 20)
+# pqclean/ and kyber_ref/ hold upstream header copies only (no fips202.c), so these targets only compile.
+add_library(shake128_pqclean OBJECT pqclean/use_shake128.cpp)
+target_include_directories(shake128_pqclean PRIVATE pqclean)
+add_library(shake128_kyber_ref OBJECT kyber_ref/use_shake128.cpp kyber_ref/not_shake128.cpp)
+target_include_directories(shake128_kyber_ref PRIVATE kyber_ref)
+find_package(liboqs REQUIRED)
+add_library(shake128_liboqs OBJECT liboqs/use_shake128.cpp)
+target_link_libraries(shake128_liboqs PRIVATE OQS::oqs)

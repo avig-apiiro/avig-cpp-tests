@@ -14,7 +14,8 @@
 //   EC | load_raw_keys_ex          | EVP_PKEY_new_raw_public_key_ex "X448"               | Curve=X448
 //   EC | fetch_exchange            | EVP_KEYEXCH_fetch "X25519"                          | Curve=X25519
 //   EC | XdhKey::generate          | EVP_PKEY_Q_keygen kXdhAlgorithm="X25519" (constexpr) | Curve=X25519 (unique_ptr wrapper, auto)
-//   EC | dhkem_x25519              | EVP_PKEY_CTX_set_kem_op OSSL_KEM_PARAM_OPERATION_DHKEM | Curve=X25519 (RFC 9180 DHKEM, OpenSSL 3.2+)
+//   EC | dhkem_x25519              | EVP_PKEY_CTX_set_kem_op OSSL_KEM_PARAM_OPERATION_DHKEM ("DHKEM") | Curve not visible here (OpenSSL
+//      |                           |   implements DHKEM only for EC/X25519/X448 keys, so "DHKEM" alone means EC; parity Java KEM "DHKEM")
 // Expected NOT detected:
 //   EVP_PKEY_derive_init / EVP_PKEY_derive_set_peer / EVP_PKEY_derive | key-type agnostic; the usage is the key type above
 //   EVP_PKEY_get_raw_public_key                                       | key-type agnostic accessor

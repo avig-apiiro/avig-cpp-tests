@@ -58,7 +58,7 @@ Botan::SymmetricKey x25519_agree(std::span<const uint8_t> peer_public) {
     return ka.derive_key(32, peer_public);
 }
 
-std::vector<uint8_t> x448_agree(std::span<const uint8_t> peer_public) {
+Botan::secure_vector<uint8_t> x448_agree(std::span<const uint8_t> peer_public) {
     Botan::AutoSeeded_RNG rng;
     auto key = Botan::X448_PrivateKey(rng);
     Botan::PK_Key_Agreement ka(key, rng, "Raw");

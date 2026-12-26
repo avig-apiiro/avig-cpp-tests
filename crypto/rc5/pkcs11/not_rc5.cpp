@@ -10,6 +10,7 @@
 //   SECMOD_AddNewModule(..., PUBLIC_MECH_RC5_FLAG, ...) | "this module is the default provider for RC5" - a module
 //                                              | registration flag, not a use (match CKM_RC5_*/CKK_RC5/CK_RC5_*, not *_RC5_FLAG)
 
+#include <ciferfam.h>
 #include <pk11pub.h>
 #include <secmod.h>
 #include <secoid.h>

@@ -5,8 +5,9 @@
 // Expected NOT detected:
 //   mbedtls_nist_kw_wrap / mbedtls_nist_kw_unwrap | cipher-agnostic (4.x signature: psa key id first)
 
-#include <mbedtls/nist_kw.h>
 #include <psa/crypto.h>
+// psa/crypto.h first: TF-PSA-Crypto 1.3.0 nist_kw.h uses size_t without including a header that defines it.
+#include <mbedtls/nist_kw.h>
 
 #include <cstddef>
 #include <cstdint>

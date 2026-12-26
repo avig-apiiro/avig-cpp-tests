@@ -11,6 +11,7 @@
 
 #include <botan/auto_rng.h>
 #include <botan/pk_algs.h>
+#include <botan/pk_keys.h>
 #include <botan/tls_algos.h>
 #include <botan/tls_policy.h>
 

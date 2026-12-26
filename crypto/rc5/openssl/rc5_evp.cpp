@@ -1,5 +1,5 @@
-// OpenSSL EVP RC5 (openssl/evp.h). RC5 is disabled by default in OpenSSL builds ("enable-rc5" is needed; Debian,
-// Fedora and Homebrew ship with OPENSSL_NO_RC5), so real code wraps every use in #ifndef OPENSSL_NO_RC5. OpenSSL 3.x
+// OpenSSL EVP RC5 (openssl/evp.h). RC5 is disabled by default in OpenSSL builds ("enable-rc5" is needed; stock
+// builds such as Homebrew define OPENSSL_NO_RC5), so real code wraps every use in #ifndef OPENSSL_NO_RC5. OpenSSL 3.x
 // serves RC5 only from the "legacy" provider. The only EVP word/round variant is RC5-32 (32-bit words, 64-bit block);
 // the "12" in EVP_rc5_32_12_16_* is the DEFAULT round count (8, 12 or 16 can be set at runtime), "16" is the default
 // key length in bytes (0..255 allowed).

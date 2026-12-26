@@ -10,7 +10,7 @@
 //   DESede | ecb_mode                | CryptGenKey(hProv, CALG_3DES, ...) + CryptSetKeyParam(KP_MODE, CRYPT_MODE_ECB) (mode: stretch) | KeyLength=168 Mode=ECB
 //   DESede | import_plaintext_key    | blob.hdr.aiKeyAlg = CALG_3DES; CryptImportKey(...) (stretch: constant in an assignment, not a call argument) | KeyLength=168 Mode=CBC
 //   DESede | encrypt_message         | ContentEncryptionAlgorithm.pszObjId = szOID_RSA_DES_EDE3_CBC; CryptEncryptMessage(...) (stretch: assignment) | KeyLength=168 Mode=CBC
-//   DESede | kLegacyAlg              | constexpr ALG_ID kLegacyAlg = CALG_3DES; used in CryptGenKey (stretch: constant propagation) | KeyLength=168 Mode=CBC
+//   DESede | legacy_alg_constant     | constexpr ALG_ID kLegacyAlg = CALG_3DES; used in CryptGenKey (stretch: constant propagation) | KeyLength=168 Mode=CBC
 // Expected NOT detected:
 //   CryptAcquireContextW(..., MS_ENHANCED_PROV, PROV_RSA_FULL, ...) | provider selection, algorithm-agnostic
 //   CryptCreateHash(hProv, CALG_SHA1, ...)                          | SHA-1 (separate label), not 3DES

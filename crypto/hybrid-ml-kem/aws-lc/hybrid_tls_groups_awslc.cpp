@@ -1,4 +1,4 @@
-// AWS-LC (v1.6x, main 2026-12): BoringSSL-derived TLS API with all three IETF hybrid groups. Hybrid ML-KEM exists
+// AWS-LC (main 90c8f07, 2026-12): BoringSSL-derived TLS API with all three IETF hybrid groups. Hybrid ML-KEM exists
 // only in TLS; there is no hybrid EVP KEM. Names are matched case-SENSITIVELY (strncmp, ssl/ssl_key_share.cc).
 // Expected EncryptionAlgorithm usages:
 //   Hybrid-ML-KEM | ctx_group_ids        | SSL_CTX_set1_group_ids + constants SSL_GROUP_X25519_MLKEM768, SSL_GROUP_SECP256R1_MLKEM768 | ParameterSet=ML-KEM-768
@@ -62,7 +62,7 @@ bssl::UniquePtr<SSL_CTX> uptr_group_ids()
     return ctx;
 }
 
-// AWS-LC before 2026-01 (v1.18 .. v1.6x) shipped the Kyber round-3 draft hybrids.
+// AWS-LC from 2023-11 until 2026-01 (PR #2941 "Remove Kyber completely") shipped the Kyber round-3 draft hybrids.
 int legacy_kyber_drafts(SSL_CTX* ctx)
 {
 #if defined(SSL_GROUP_SECP256R1_KYBER768_DRAFT00)

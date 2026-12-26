@@ -3,7 +3,7 @@
 // Expected EncryptionAlgorithm usages:
 //   (none with label SHA-1)
 // Expected NOT detected:
-//   QCryptographicHash::Sha224 / Sha256 / Sha512    | SHA-2; a regex like ^Sha\d*$ or Sha1\w* over-matches (Sha1 is a prefix of nothing, but Sha\d+ is)
+//   QCryptographicHash::Sha224 / Sha256 / Sha512    | SHA-2; match the enumerator exactly (^Sha1$), never ^Sha\d+
 //   QCryptographicHash::Sha3_256 / RealSha3_256 / Keccak_256 | SHA-3 / Keccak
 //   QCryptographicHash::Blake2b_160 / Blake2s_160   | 160-bit BLAKE2 (same digest size as SHA-1, different algorithm)
 //   QCryptographicHash::Md5                         | MD5
@@ -54,7 +54,7 @@ int sha1_size()
     return QCryptographicHash::hashLength(QCryptographicHash::Sha1);
 }
 
-#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
 bool sha1_available()
 {
     return QCryptographicHash::supportsAlgorithm(QCryptographicHash::Sha1);

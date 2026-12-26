@@ -7,7 +7,6 @@
 //   Hybrid-ML-KEM | ctx_groups_list          | SSL_CTX_set1_groups_list arg 2 "X25519MLKEM768:X25519"             | ParameterSet=ML-KEM-768
 //   Hybrid-ML-KEM | ssl_groups_list_prefixes | SSL_set1_groups_list arg 2 "?*SecP256r1MLKEM768 / secp256r1"      | ParameterSet=ML-KEM-768
 //   Hybrid-ML-KEM | curves_alias             | SSL_CTX_set1_curves_list arg 2 "SecP384r1MLKEM1024:secp384r1"     | ParameterSet=ML-KEM-1024
-//   Hybrid-ML-KEM | x448_hybrid              | SSL_CTX_set1_groups_list arg 2 "X448MLKEM1024:x448"               | ParameterSet=ML-KEM-1024
 //   Hybrid-ML-KEM | ssl_conf_groups          | SSL_CONF_cmd arg 2 "Groups" arg 3 "x25519mlkem768:x25519"         | ParameterSet=ML-KEM-768 (lower case accepted)
 //   Hybrid-ML-KEM | ssl_conf_cmdline         | SSL_CONF_cmd arg 2 "-groups" arg 3 "SecP256r1MLKEM768"            | ParameterSet=ML-KEM-768
 //   Hybrid-ML-KEM | constant_list            | SSL_CTX_set1_groups_list arg 2 kPqGroups (constexpr "X25519MLKEM768:...") | ParameterSet=ML-KEM-768
@@ -44,11 +43,6 @@ int ssl_groups_list_prefixes(SSL* ssl)
 int curves_alias(SSL_CTX* ctx)
 {
     return SSL_CTX_set1_curves_list(ctx, "SecP384r1MLKEM1024:secp384r1");
-}
-
-int x448_hybrid(SSL_CTX* ctx)
-{
-    return SSL_CTX_set1_groups_list(ctx, "X448MLKEM1024:x448");
 }
 
 int ssl_conf_groups(SSL_CTX* ctx)
@@ -105,7 +99,8 @@ int std_string_list(SSL_CTX* ctx, bool allowClassicalFallback)
 }
 
 // OpenSSL master (after 4.0) adds MLKEM1024X448 (TLS name; X448MLKEM1024 stays a KEM alias), MLKEM512X25519 and
-// SecP256r1MLKEM512; OpenSSL 4.0 adds curveSM2MLKEM768. All are ML-KEM hybrids.
+// SecP256r1MLKEM512; OpenSSL 4.0 adds curveSM2MLKEM768. All are ML-KEM hybrids. In 3.5-4.0, X448MLKEM1024 is an
+// EVP KEM but NOT a TLS group: SSL_CTX_set1_groups_list(ctx, "X448MLKEM1024") returns 0 there (checked on 3.5.2).
 int newer_openssl_names(SSL_CTX* ctx)
 {
     return SSL_CTX_set1_groups_list(ctx, "?MLKEM1024X448:?MLKEM512X25519:?SecP256r1MLKEM512:?curveSM2MLKEM768");

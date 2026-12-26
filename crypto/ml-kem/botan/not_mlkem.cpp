@@ -8,7 +8,7 @@
 //   Botan::create_private_key arg 1 "FrodoKEM"                       | FrodoKEM
 //   Botan::TLS::Group_Params::HYBRID_X25519_ML_KEM_768                | TLS hybrid group -> TLS configs / "Hybrid-ML-KEM"
 //   Botan::TLS::Group_Params::HYBRID_SECP256R1_ML_KEM_768             | TLS hybrid group -> TLS configs / "Hybrid-ML-KEM"
-//   Botan::TLS::Group_Params::ML_KEM_768                              | TLS group (pure ML-KEM) -> TLS configs, not EncryptionAlgorithm
+//   Botan::TLS::Group_Params::ML_KEM_768                              | TLS group (pure ML-KEM) -> TLS configs (TlsGroups); OPEN decision, see RESEARCH.md "TLS groups"
 //   Botan::PK_KEM_Encryptor on an RSA key with "KDF2(SHA-256)"        | RSA-KEM through the generic KEM API
 
 #include <botan/frodokem.h>

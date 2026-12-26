@@ -9,7 +9,7 @@
 //   MD5 | open_md5_provider             | BCryptOpenAlgorithmProvider(&h, BCRYPT_MD5_ALGORITHM, ...)    | CryptoFunction=digest
 //   MD5 | open_md5_provider_literal     | BCryptOpenAlgorithmProvider(&h, L"MD5", ...)                  | CryptoFunction=digest
 //   MD5 | open_hmac_md5_provider        | BCryptOpenAlgorithmProvider(&h, BCRYPT_MD5_ALGORITHM, nullptr, BCRYPT_ALG_HANDLE_HMAC_FLAG) | CryptoFunction=mac
-//   MD5 | Md5Provider (unique_ptr)      | BCryptOpenAlgorithmProvider(&h, BCRYPT_MD5_ALGORITHM, ...) wrapped in std::unique_ptr | CryptoFunction=digest
+//   MD5 | md5_streaming (Md5Provider)   | BCryptOpenAlgorithmProvider(&h, BCRYPT_MD5_ALGORITHM, ...) wrapped in std::unique_ptr | CryptoFunction=digest
 //   MD5 | pbkdf2_hmac_md5               | BCRYPT_HMAC_MD5_ALG_HANDLE (argument of BCryptDeriveKeyPBKDF2) | CryptoFunction unset (KDF)
 //   MD5 | md5_rsa_signature_padding     | BCRYPT_PKCS1_PADDING_INFO{BCRYPT_MD5_ALGORITHM} for BCryptSignHash | CryptoFunction=digest
 //   MD5 | certificate_md5_thumbprint2   | CryptHashCertificate2(BCRYPT_MD5_ALGORITHM, ...)              | CryptoFunction=digest

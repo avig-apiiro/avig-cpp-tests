@@ -18,7 +18,6 @@
 //   MBEDTLS_MODE_STREAM                | mode, shared with ChaCha20
 //   mbedtls_cipher_setup / mbedtls_cipher_setkey / mbedtls_cipher_update | generic plumbing
 
-#define MBEDTLS_DEPRECATED_WARNING
 #include <mbedtls/arc4.h>
 #include <mbedtls/cipher.h>
 #include <psa/crypto.h>

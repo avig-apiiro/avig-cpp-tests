@@ -11,7 +11,6 @@
 // Expected NOT detected:
 //   mbedtls_sha256_update_ret / finish_ret alone | shared by SHA-224
 
-#define MBEDTLS_DEPRECATED_WARNING
 #include <mbedtls/sha256.h>
 
 #include <array>

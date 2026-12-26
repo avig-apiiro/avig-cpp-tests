@@ -20,8 +20,11 @@
 //   x942_kdf: EVP_KDF_fetch "X942KDF-ASN1"                                  | a KDF, not the DH primitive
 //   kdh_strings: string literals "DHE", "kDHE", "dhKeyAgreement" in a log message | not an API argument
 
+#define OPENSSL_SUPPRESS_DEPRECATED
+
 #include <openssl/core_names.h>
 #include <openssl/ec.h>
+#include <openssl/ecdh.h>
 #include <openssl/evp.h>
 #include <openssl/hpke.h>
 #include <openssl/kdf.h>
@@ -92,9 +95,6 @@ size_t ecdh_derive(EVP_PKEY* own, EVP_PKEY* peer, unsigned char* out, size_t out
     }
     return outLen;
 }
-
-#define OPENSSL_SUPPRESS_DEPRECATED
-#include <openssl/ecdh.h>
 
 int ecdh_lowlevel(unsigned char* out, size_t outLen, const EC_POINT* peer, const EC_KEY* own)
 {

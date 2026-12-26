@@ -98,8 +98,10 @@ Bytes BoxX(const Bytes& message, const unsigned char* nonce, const unsigned char
     unsigned char senderPk[crypto_box_curve25519xchacha20poly1305_PUBLICKEYBYTES];
     crypto_box_curve25519xchacha20poly1305_keypair(senderPk, senderSk);
     Bytes out(message.size() + crypto_box_curve25519xchacha20poly1305_MACBYTES);
-    crypto_box_curve25519xchacha20poly1305_easy(out.data(), message.data(), message.size(), nonce, recipientPk,
-                                                senderSk);
+    if (crypto_box_curve25519xchacha20poly1305_easy(out.data(), message.data(), message.size(), nonce, recipientPk,
+                                                    senderSk) != 0) {
+        out.clear();
+    }
     return out;
 }
 

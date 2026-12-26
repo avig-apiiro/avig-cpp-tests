@@ -49,7 +49,7 @@ code uses `using namespace CryptoPP`), `PKCS5_PBKDF2_HMAC_SHA1` 1012, `Poco/SHA1
 | OpenSSL 3.x (+ 1.1.1, BoringSSL, LibreSSL deltas) | 3.5.2 headers + runtime (Homebrew) | `openssl/evp`, `openssl/sha`, `openssl/hmac`, `openssl/kdf`, `openssl/core_names`, `openssl/obj_mac`, `openssl/rsa`, `openssl/x509`, `openssl/ocsp` | Top count for both the EVP getter and the low-level API; on every distro |
 | Qt 5.15 / 6.x | Qt 5.15.2 headers (local), qtbase `dev` headers | `QCryptographicHash` / `QtCore/QCryptographicHash` / `qcryptographichash`, `QMessageAuthenticationCode`, `QtNetwork/QPasswordDigestor`, `QtNetwork/QSslCertificate` | Second-highest single symbol; the default hashing API of every Qt app |
 | Standalone vendored SHA-1 (Steve Reid `sha1.h` / BSD `<sha1.h>`, vog/sha1 `sha1.hpp`) + Boost.Uuid `detail::sha1` + Boost.Beast `detail::sha1_context` | clibs/sha1, vog/sha1, OpenBSD `include/sha1.h`; Boost 1.82 (local) and `develop` | `sha1` (usually `#include "sha1.h"` / `"sha1.hpp"`, any directory), `boost/uuid/detail/sha1`, `boost/beast/core/detail/sha1` | Together the third-largest share (`SHA1Init`/`SHA1Update` 4.4k, `SHA1_CTX` 7.4k, Boost 2.6k): copying a sha1.c into the tree is very common |
-| Windows CryptoAPI + CNG | mingw-w64 master headers (2026-12-25); learn.microsoft.com | `wincrypt`, `bcrypt`, `ncrypt` | `CALG_SHA1` + `BCRYPT_SHA1_ALGORITHM` ~3.8k; the OS API for Windows-native C++ |
+| Windows CryptoAPI + CNG | mingw-w64 master headers (2026-12-25) | `wincrypt`, `bcrypt`, `ncrypt` | `CALG_SHA1` + `BCRYPT_SHA1_ALGORITHM` ~3.8k; the OS API for Windows-native C++ |
 | Crypto++ | 8.9.0 (`CRYPTOPP_VERSION 890`); `sha.h` of 5.6.5/6.0.0/7.0.0 tags | `cryptopp/sha` (Debian/Ubuntu: `crypto++/sha`), `cryptopp/hmac`, `cryptopp/hkdf`, `cryptopp/pwdbased`, `cryptopp/rsa`, `cryptopp/eccrypto` | Dominant pure-C++ crypto library; SHA-1 named by type with heavy template use (the C++-specific shapes); same five groups as the MD5 research |
 
 Close runners-up (facts only, no samples) in [Other implementations](#other-implementations): Mbed TLS (2.8k, ties
@@ -87,11 +87,10 @@ Macros: `OSSL_DIGEST_NAME_SHA1` = `"SHA1"` (`openssl/core_names`), `SN_sha1` = `
 `NID_sha1` = 64 (`openssl/obj_mac`). String-taking functions and their name argument (0-based):
 `EVP_MD_fetch` (1), `EVP_get_digestbyname` (0), `EVP_get_digestbynid` (0, `NID_sha1`), `EVP_Q_digest` (1),
 `EVP_Q_mac` (3, digest name; arg 1 is `"HMAC"`), `EVP_DigestSignInit_ex` / `EVP_DigestVerifyInit_ex` (2),
-`EVP_PKEY_CTX_set_rsa_oaep_md_name` / `EVP_PKEY_CTX_set_rsa_mgf1_md_name` / `EVP_PKEY_CTX_set_signature_md_name`
-(1), and `OSSL_PARAM_construct_utf8_string(OSSL_MAC_PARAM_DIGEST | OSSL_KDF_PARAM_DIGEST | OSSL_SIGNATURE_PARAM_DIGEST
-| OSSL_ASYM_CIPHER_PARAM_OAEP_DIGEST, "SHA1", 0)` (arg 1; all those keys are the string `"digest"` except OAEP's
-`"digest"` too). The C++ shapes seen in the samples: name in a `constexpr const char*`, `char md_name[] = "SHA1"`
-passed through `OSSL_PARAM`, `std::unique_ptr<EVP_MD, Deleter>` around `EVP_MD_fetch`.
+`EVP_PKEY_CTX_set_rsa_oaep_md_name` / `EVP_PKEY_CTX_set_rsa_mgf1_md_name` (1), and
+`OSSL_PARAM_construct_utf8_string(OSSL_MAC_PARAM_DIGEST | OSSL_KDF_PARAM_DIGEST | OSSL_SIGNATURE_PARAM_DIGEST
+| OSSL_ASYM_CIPHER_PARAM_OAEP_DIGEST, "SHA1", 0)` (arg 1; all four keys expand to the string `"digest"`).
+The C++ shapes seen in the samples: name in a `constexpr const char*`, `char md_name[] = "SHA1"` passed through `OSSL_PARAM`, `std::unique_ptr<EVP_MD, Deleter>` around `EVP_MD_fetch`.
 
 HMAC / KDF (CryptoFunction): `HMAC(EVP_sha1(), ...)`, `HMAC_Init_ex(..., EVP_sha1(), ...)` (`HMAC_CTX` deprecated
 in 3.0), `EVP_MAC_fetch("HMAC")` + `OSSL_MAC_PARAM_DIGEST "SHA1"`, `EVP_Q_mac(..., "HMAC", ..., "sha1", ...)`,
@@ -104,9 +103,12 @@ Implicit SHA-1 (not detectable from names; listed so nobody expects them): RSA O
 `EVP_PKEY_CTX_set_rsa_oaep_md` (defaults to SHA-1 + MGF1-SHA-1), `RSA_public_encrypt(..., RSA_PKCS1_OAEP_PADDING)`,
 `OCSP_cert_to_id(NULL, ...)` (NULL means SHA-1).
 
-BoringSSL: same `EVP_sha1`, `SHA1`, `SHA1_Init/Update/Final/Transform` (undeprecated), `HMAC`, `PKCS5_PBKDF2_HMAC_SHA1`;
-no providers, so no `EVP_MD_fetch`/`EVP_Q_*`/`OSSL_PARAM`; `EVP_get_digestbyname("SHA1")` works. LibreSSL tracks the
-1.1.1 API. wolfSSL's OpenSSL-compat layer (`wolfssl/openssl/sha`, `wolfssl/openssl/evp`) reuses these names.
+BoringSSL (`include/openssl/{digest,sha,evp}.h`, `main`): same `EVP_sha1`, `SHA1` (now a `static inline` wrapper),
+`SHA1_Init/Update/Final/Transform` (not deprecated), `HMAC`, `PKCS5_PBKDF2_HMAC_SHA1`. It has a compat
+`EVP_MD_fetch(libctx, name, propq)` that "behaves like `EVP_get_digestbyname`" (so the string rule applies), but no
+`EVP_Q_*`/`OSSL_PARAM`/`EVP_KDF`. It also keeps **`EVP_dss1()`, which returns `EVP_sha1()`** (OpenSSL had it up to
+1.0.2): add `EVP_dss1` to the getter rule. LibreSSL tracks the 1.1.1 API. wolfSSL's OpenSSL-compat layer
+(`wolfssl/openssl/sha`, `wolfssl/openssl/evp`) reuses these names.
 
 ### Qt (QtCore / QtNetwork) 5.15 and 6.x
 
@@ -139,8 +141,8 @@ match: `Sha224`, `Sha256`, `Sha384`, `Sha512`, `Sha3_*`, `RealSha3_*`, `Keccak_*
 Samples: `standalone/reid/{sha1.h,use_sha1.cpp}`, `standalone/vog/{sha1.hpp,use_sha1.cpp}`,
 `standalone/boost-uuid/use_sha1.cpp`, `standalone/boost-beast/use_sha1.cpp`, `standalone/not_sha1.cpp`.
 
-The include is a project-relative `"sha1.h"` / `"sha1.hpp"` (`sha1`, `util/sha1`, `third_party/sha1/sha1`; BSD:
-`<sha1.h>`, libbsd: `<bsd/sha1.h>`... libmd: `<sha1.h>`), so an Import-anchored rule must match any include path whose
+The include is a project-relative `"sha1.h"` / `"sha1.hpp"` (`sha1`, `util/sha1`, `third_party/sha1/sha1`; BSD
+and libmd: `<sha1.h>`), so an Import-anchored rule must match any include path whose
 last segment is `sha1`.
 
 | Variant | Context type | Functions | Seen in |
@@ -227,14 +229,14 @@ Function-style C APIs have no class: use `Import` + `Name` only. All rules: `Add
 "SHA-1"`; set `CryptoFunction` like .NET (`digest` / `mac`, unset for KDFs) if the C++ config set splits them.
 
 1. **OpenSSL** (`Vendor: OpenSSL`)
-   - `Methods` (Import `openssl/evp`, Name): `EVP_sha1`, `PKCS5_PBKDF2_HMAC_SHA1`. (Import `openssl/sha`, Name):
+   - `Methods` (Import `openssl/evp`, Name): `EVP_sha1`, `EVP_dss1` (BoringSSL / OpenSSL <= 1.0.2), `PKCS5_PBKDF2_HMAC_SHA1`. (Import `openssl/sha`, Name):
      `SHA1`, `SHA1_Init`, `SHA1_Update`, `SHA1_Final`, `SHA1_Transform`. Also match the `EVP_sha1` identifier when it
      is not called (function pointer) and inside macro bodies if the extractor expands them.
    - `MethodsWithArguments`, Regexp `(?i)^(?:SHA-?1|SSL3-SHA1|(?:OID\.)?1\.3\.14\.3\.2\.26)$` (optionally
      `(?i)^(?:RSA-SHA1(?:-2)?|sha1WithRSAEncryption)$` for `EVP_get_digestbyname` only - but parity says those are RSA):
      `EVP_MD_fetch` (arg 1), `EVP_get_digestbyname` (arg 0), `EVP_Q_digest` (arg 1), `EVP_Q_mac` (arg 3, mac),
      `EVP_DigestSignInit_ex` / `EVP_DigestVerifyInit_ex` (arg 2), `EVP_PKEY_CTX_set_rsa_oaep_md_name` /
-     `EVP_PKEY_CTX_set_rsa_mgf1_md_name` / `EVP_PKEY_CTX_set_signature_md_name` (arg 1),
+     `EVP_PKEY_CTX_set_rsa_mgf1_md_name` (arg 1),
      `OSSL_PARAM_construct_utf8_string` (arg 1, only when arg 0 is a `*_PARAM_DIGEST` macro or `"digest"`; if
      two-argument conditions are not supported, the arg-1 regex alone is still SHA-1-specific). Also argument regex
      `^(?:SN_sha1|LN_sha1|OSSL_DIGEST_NAME_SHA1)$` for the macro form and `^NID_sha1$` for `EVP_get_digestbynid`.
@@ -318,7 +320,7 @@ Facts verified against headers; no samples.
 | `openssl/*.cpp` | `c++ -std=c++20 -fsyntax-only -Wall -Wno-deprecated-declarations` against Homebrew OpenSSL 3.5.2: clean. String names/aliases (table above), `EVP_Q_mac(... "sha1" ...)`, `EVP_Q_digest("SHA1")`, PBKDF2 with `"SHA-1"` and HKDF with `"SHA1"` verified by running a probe against libcrypto 3.5.2 |
 | `qt/*.cpp` | `-std=c++20 -fsyntax-only -Wall` against Qt **5.15.2** headers (local Anaconda copy): clean. The Qt 6-only parts are `#if`-guarded (`hashInto` 6.8+, `supportsAlgorithm` 6.5+, `Blake2b_160` 6.0+) and were checked only against qtbase `dev` headers, not compiled |
 | `cryptopp/*.cpp` | same, against Crypto++ 8.9.0 headers: clean. The 5.x branch of `sha1_cryptopp_legacy.cpp` (`CryptoPP::SHA`) is preprocessed out under 8.9 and was checked only against the 5.6.5 `sha.h` |
-| `windows/*.cpp` | `clang++ -fsyntax-only --target=x86_64-w64-windows-gnu` against mingw-w64 master headers (2026-12-25) with tiny local stand-ins for `<vector>`/`<memory>`/`<cstring>`: clean apart from ignored `#pragma comment` and a warning inside mingw's `combaseapi.h`. **Not** compiled against the Microsoft Windows SDK; names also checked on learn.microsoft.com |
+| `windows/*.cpp` | `clang++ -fsyntax-only --target=x86_64-w64-windows-gnu` against mingw-w64 master headers (2026-12-25) with tiny local stand-ins for `<vector>`/`<memory>`/`<cstring>`: clean apart from ignored `#pragma comment` and a warning inside mingw's `combaseapi.h`. **Not** compiled against the Microsoft Windows SDK (names checked only against the mingw-w64 headers) |
 | `standalone/reid/use_sha1.cpp`, `standalone/vog/use_sha1.cpp` | against their own headers (declarations copied from clibs/sha1 and vog/sha1): clean |
 | `standalone/boost-uuid/use_sha1.cpp`, `standalone/boost-beast/use_sha1.cpp`, `standalone/not_sha1.cpp` | against Boost 1.82 (local Anaconda copy, `digest_type` = `unsigned int[5]`): clean; `boost-uuid` and `not_sha1.cpp` also against the Boost `develop` uuid headers (`digest_type` = `unsigned char[20]`) fetched to the scratchpad: clean |
 
@@ -329,16 +331,15 @@ files were not exercised.
 
 - LIM configs: `src/Lim.Common/Resources/FrameworkUsagesExtractors/{Java,Kotlin,Scala,Go.Go,Node,Python,Rust,Dotnet}.Sha1CryptographyAlgorithm.json`,
   `Dotnet.HmacSha1CryptographyAlgorithm.json`, `Scala.RsaSignature.json`, `Scala.Dsa.json`
-- OpenSSL: local `/opt/homebrew/opt/openssl@3/include/openssl/{evp,sha,obj_mac,core_names,hmac,kdf,rsa,x509,ocsp}.h`;
-  https://docs.openssl.org/3.5/man3/EVP_DigestInit/ , https://docs.openssl.org/3.5/man7/EVP_MD-SHA1/ ,
-  https://docs.openssl.org/3.5/man3/EVP_Q_digest/ , https://docs.openssl.org/3.5/man7/EVP_KDF-PBKDF2/ ,
-  https://docs.openssl.org/3.5/man7/EVP_KDF-HKDF/
-- BoringSSL: https://github.com/google/boringssl/blob/main/include/openssl/digest.h , https://github.com/google/boringssl/blob/main/include/openssl/sha.h
+- OpenSSL: local `/opt/homebrew/opt/openssl@3/include/openssl/{evp,sha,obj_mac,core_names,hmac,kdf,rsa,x509,ocsp}.h`
+  and runtime probes against the local libcrypto 3.5.2
+- BoringSSL: https://github.com/google/boringssl/blob/main/include/openssl/digest.h ,
+  https://github.com/google/boringssl/blob/main/include/openssl/sha.h , https://github.com/google/boringssl/blob/main/include/openssl/evp.h
 - Qt: https://github.com/qt/qtbase/blob/dev/src/corelib/tools/qcryptographichash.h ,
   https://github.com/qt/qtbase/blob/dev/src/corelib/tools/qmessageauthenticationcode.h ,
   https://github.com/qt/qtbase/blob/dev/src/network/ssl/qpassworddigestor.h ,
   https://github.com/qt/qtbase/blob/dev/src/network/ssl/qsslcertificate.h ,
-  https://github.com/qt/qtbase/blob/dev/src/corelib/plugin/quuid.h , https://doc.qt.io/qt-6/qcryptographichash.html
+  https://github.com/qt/qtbase/blob/dev/src/corelib/plugin/quuid.h ; local Qt 5.15.2 `QtCore`/`QtNetwork` headers
 - Standalone: https://github.com/clibs/sha1/blob/master/sha1.h , https://github.com/vog/sha1/blob/master/sha1.hpp ,
   https://github.com/openbsd/src/blob/master/include/sha1.h ,
   https://github.com/cr-marcstevens/sha1collisiondetection/blob/master/lib/sha1.h
@@ -346,10 +347,8 @@ files were not exercised.
   https://github.com/boostorg/uuid/blob/boost-1.85.0/include/boost/uuid/detail/sha1.hpp ,
   https://github.com/boostorg/uuid/blob/develop/include/boost/uuid/name_generator_sha1.hpp ,
   https://github.com/boostorg/beast/blob/develop/include/boost/beast/core/detail/sha1.hpp
-- Windows: mingw-w64 `mingw-w64-headers/include/{wincrypt,bcrypt,ncrypt}.h`;
-  https://learn.microsoft.com/en-us/windows/win32/seccrypto/alg-id ,
-  https://learn.microsoft.com/en-us/windows/win32/seccng/cng-algorithm-identifiers ,
-  https://learn.microsoft.com/en-us/windows/win32/seccng/cng-algorithm-pseudo-handles
+- Windows: mingw-w64 master `mingw-w64-headers/include/{wincrypt,bcrypt,ncrypt}.h`
+  (https://github.com/mingw-w64/mingw-w64/tree/master/mingw-w64-headers/include)
 - Crypto++: https://github.com/weidai11/cryptopp/blob/CRYPTOPP_8_9_0/sha.h , `rsa.h`, `gfpcrypt.h`, `eccrypto.h`,
   `default.h` at the same tag; https://github.com/weidai11/cryptopp/blob/CRYPTOPP_5_6_5/sha.h (the `SHA` typedef)
 - Other: https://github.com/Mbed-TLS/mbedtls/blob/mbedtls-3.6/include/mbedtls/sha1.h ,

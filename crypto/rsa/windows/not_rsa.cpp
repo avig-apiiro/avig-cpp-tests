@@ -10,7 +10,7 @@
 //   BCryptSignHash(..., 0) with an ECDSA key (pseudo-handle BCRYPT_ECDSA_P256_ALG_HANDLE) | ECDSA, no RSA padding flag
 //   BCryptEncrypt(..., BCRYPT_BLOCK_PADDING) with an AES key | symmetric
 //   BCryptImportKeyPair BCRYPT_ECCPUBLIC_BLOB          | EC key blob
-//   SCHANNEL_CRED::palgSupportedAlgs = {CALG_RSA_KEYX, CALG_ECDHE} | TLS key-exchange configuration -> TLS detection, not an RSA use
+//   SCHANNEL_CRED::palgSupportedAlgs = {CALG_RSA_KEYX, CALG_ECDH_EPHEM} | TLS key-exchange configuration -> TLS detection, not an RSA use
 
 #include <windows.h>
 
@@ -86,7 +86,7 @@ std::vector<UCHAR> aes_block_padding(BCRYPT_KEY_HANDLE aes_key, std::vector<UCHA
 
 SCHANNEL_CRED tls_credentials()
 {
-    static ALG_ID algs[] = {CALG_RSA_KEYX, CALG_ECDHE};
+    static ALG_ID algs[] = {CALG_RSA_KEYX, CALG_ECDH_EPHEM};
     SCHANNEL_CRED cred{};
     cred.dwVersion = SCHANNEL_CRED_VERSION;
     cred.cSupportedAlgs = 2;

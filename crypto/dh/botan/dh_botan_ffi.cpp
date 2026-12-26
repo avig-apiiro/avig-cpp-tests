@@ -2,6 +2,7 @@
 // (botan_privkey_create_dh, botan_privkey_load_dh, botan_pubkey_load_dh) or by the algorithm string "DH" passed to the
 // generic botan_privkey_create. The group string is the same case-sensitive DL_Group name as in the C++ API.
 // botan_pk_op_key_agreement_create / botan_pk_op_key_agreement are GENERIC (also ECDH, X25519).
+// botan_privkey_create_dh is marked BOTAN_FFI_DEPRECATED("Use botan_privkey_create") in Botan 3 but still exported.
 // Expected EncryptionAlgorithm usages:
 //   DH | create_dh              | botan_privkey_create_dh arg 3 "ffdhe/ietf/2048"          | CryptoFunction=keygen KeyLength=2048
 //   DH | create_generic         | botan_privkey_create arg 2 "DH" arg 3 "modp/ietf/4096"   | CryptoFunction=keygen KeyLength=4096

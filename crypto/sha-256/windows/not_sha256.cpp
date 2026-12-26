@@ -10,7 +10,7 @@
 //   CERT_CHAIN_WEAK_SHA256_ALLOW_NAME              | chain-policy registry value name, not a hash call
 //   DSA_HASH_ALGORITHM_SHA256                      | field of a BCRYPT_DSA_KEY_BLOB_V2 being parsed, not a call
 //   wcscmp(alg, BCRYPT_SHA256_ALGORITHM) == 0      | comparison of a name, not a use
-//   SHA256 hash length constant 32                 | no algorithm named
+//   sha256_length() returning 32                   | no algorithm named
 
 #include <windows.h>
 #include <bcrypt.h>
@@ -57,4 +57,4 @@ bool is_sha256_name(LPCWSTR alg)
     return wcscmp(alg, BCRYPT_SHA256_ALGORITHM) == 0;
 }
 
-constexpr DWORD kSha256Length = 32;
+DWORD sha256_length() { return 32; }

@@ -188,7 +188,7 @@ Considered, not sampled (identifiers verified against upstream headers unless ma
 
 - Header by version: `wolfssl/wolfcrypt/wc_mlkem` (5.9.x), `wolfssl/wolfcrypt/mlkem` (5.8.0-5.8.4, same API),
   `wolfssl/wolfcrypt/kyber` + `wolfssl/wolfcrypt/wc_kyber` (<= 5.7.x). Always after `wolfssl/options` or `user_settings`.
-- Every function names ML-KEM: `wc_MlKemKey_Init(key, type, heap, devId)`, `wc_MlKemKey_New(type, heap, devId)`,
+- Every function names ML-KEM: `wc_MlKemKey_Init(key, type, heap, devId)`, `wc_MlKemKey_New(type, heap, devId)` (5.8.4+),
   `wc_MlKemKey_MakeKey` / `_MakeKeyWithRandom` (keygen), `wc_MlKemKey_Encapsulate` / `_EncapsulateWithRandom`,
   `wc_MlKemKey_Decapsulate`, `wc_MlKemKey_DecodePublicKey` / `_DecodePrivateKey` / `_EncodePublicKey` /
   `_EncodePrivateKey`, `wc_MlKemKey_PublicKeyToDer` / `_PrivateKeyToDer` / `_PublicKeyDecode` / `_PrivateKeyDecode`

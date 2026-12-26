@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(salsa20_openssl CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(OpenSSL 3 REQUIRED)
+add_library(salsa20_openssl OBJECT not_salsa20.cpp)
+target_link_libraries(salsa20_openssl PRIVATE OpenSSL::Crypto)

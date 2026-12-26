@@ -44,7 +44,8 @@ Named by string:
 - `EVP_CIPHER_fetch(OSSL_LIB_CTX*, const char* algorithm, const char* properties)` (3.0+), argument index 1.
 - `EVP_get_cipherbyname(const char*)` (all versions), argument index 0.
 - Accepted names: provider name `"ChaCha20-Poly1305"` (`PROV_NAMES_ChaCha20_Poly1305`) and the object long name
-  `"chacha20-poly1305"`. OpenSSL 3 name lookup is **case-insensitive**, so `"CHACHA20-POLY1305"` works too. No OID alias.
+  `"chacha20-poly1305"`. OpenSSL 3 name lookup is **case-insensitive** (run-checked on 3.5.2: `ChaCha20-Poly1305`,
+  `chacha20-poly1305`, `CHACHA20-POLY1305` all resolve for both functions; Botan's `ChaCha20Poly1305` does not). No OID alias.
   Suggested regex: `(?i)^chacha20-poly1305$`.
 - `OSSL_HPKE_str2suite("x25519,hkdf-sha256,chacha20-poly1305", &suite)` (3.2+): the AEAD is the third comma
   separated field; `OSSL_HPKE_AEADSTR_CP` = `"chacha20-poly1305"`. Optional rule.
@@ -162,7 +163,8 @@ Verified against upstream headers, not sampled:
   `wc_ChaCha20Poly1305_Init`, `wc_ChaCha20Poly1305_Init_ex`, `wc_ChaCha20Poly1305_UpdateAad`,
   `wc_ChaCha20Poly1305_UpdateData`, `wc_ChaCha20Poly1305_Final`, `wc_XChaCha20Poly1305_Init`,
   `wc_XChaCha20Poly1305_Encrypt`, `wc_XChaCha20Poly1305_Decrypt`; type `ChaChaPoly_Aead`. Its OpenSSL compatibility
-  layer also provides `EVP_chacha20_poly1305` under `wolfssl/openssl/evp`.
+  layer (`wolfssl/openssl/evp`) declares `wolfSSL_EVP_chacha20_poly1305`, which OpenSSL-style code reaches as
+  `EVP_chacha20_poly1305`.
 - **libgcrypt** 1.12.2 (`gcrypt`): `gcry_cipher_open(&h, GCRY_CIPHER_CHACHA20, GCRY_CIPHER_MODE_POLY1305, 0)`. Same
   algorithm id as plain ChaCha20 (`GCRY_CIPHER_MODE_STREAM`); only the **mode** argument (index 2) makes it the AEAD.
 - **Nettle** 4.0 (`nettle/chacha-poly1305`): `chacha_poly1305_set_key`, `chacha_poly1305_set_nonce`,
@@ -174,9 +176,8 @@ Verified against upstream headers, not sampled:
   Generic names (`crypto_aead_*`) - require `Import: monocypher`.
 - **Windows CNG** (`bcrypt`): `BCryptOpenAlgorithmProvider(&h, BCRYPT_CHACHA20_POLY1305_ALGORITHM, ...)`, macro value
   `L"CHACHA20_POLY1305"` (Windows 10+). Verified from Microsoft docs and Wine's `bcrypt.h`, not the SDK header.
-- Apple CommonCrypto has no ChaCha20-Poly1305 (CryptoKit's `ChaChaPoly` is Swift-only). Qt and Poco::Crypto expose it
-  only through OpenSSL (Poco: `Poco::Crypto::CipherFactory::defaultFactory().createCipher(Poco::Crypto::CipherKey("chacha20-poly1305", ...))`
-  - not verified against headers, low priority).
+- Apple CommonCrypto has no ChaCha20-Poly1305 (CryptoKit's `ChaChaPoly` is Swift-only). Qt has none
+  (`QCryptographicHash` is hashing only). Poco::Crypto passes OpenSSL cipher names through; not researched further.
 
 ## Overlap with plain ChaCha20
 

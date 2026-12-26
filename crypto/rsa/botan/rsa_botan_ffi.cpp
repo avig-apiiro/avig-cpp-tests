@@ -4,12 +4,12 @@
 // the C++ API ("OAEP(SHA-256)", "PSS(SHA-256)", "PKCS1v15(SHA-256)", "EMSA4(...)" ...). KeyLength: arg 3 of
 // botan_privkey_create_rsa (size_t), or arg 3 string of botan_privkey_create ("2048").
 // Expected EncryptionAlgorithm usages:
-//   RSA | ffi_keygen_rsa           | botan_privkey_create_rsa                         | CryptoFunction=keygen KeyLength=2048 (arg 3)
+//   RSA | ffi_keygen_rsa           | botan_privkey_create_rsa (deprecated in 3.x: "Use botan_privkey_create") | CryptoFunction=keygen KeyLength=2048 (arg 3)
 //   RSA | ffi_keygen_generic       | botan_privkey_create arg 2 "RSA" arg 3 "3072"   | CryptoFunction=keygen KeyLength=3072
 //   RSA | ffi_load_components      | botan_pubkey_load_rsa                            | key load
 //   RSA | ffi_load_pkcs1           | botan_privkey_load_rsa_pkcs1                     | key load
 //   RSA | ffi_load_pkcs1           | botan_pubkey_load_rsa_pkcs1 (FFI 3.11+)          | key load
-//   RSA | ffi_load_pkcs1           | botan_privkey_rsa_get_n                          | key access
+//   RSA | ffi_load_pkcs1           | botan_privkey_rsa_get_n (deprecated in 3.x: "Use botan_privkey_get_field", which is generic) | key access
 //   RSA | ffi_encrypt_oaep         | botan_pk_op_encrypt_create arg 3 "OAEP(SHA-256)" | CryptoFunction=encrypt Padding=OAEPWithSHA-256AndMGF1Padding
 //   RSA | ffi_decrypt_pkcs1        | botan_pk_op_decrypt_create arg 3 "PKCS1v15"      | CryptoFunction=decrypt Padding=PKCS1Padding
 // Expected DigitalSignature usages:

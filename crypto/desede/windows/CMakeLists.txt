@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(desede_windows CXX)
+set(CMAKE_CXX_STANDARD 20)
+if(NOT WIN32)
+    message(FATAL_ERROR "Windows-only samples (CNG / CryptoAPI)")
+endif()
+add_library(desede_windows OBJECT desede_cng.cpp desede_cryptoapi.cpp not_desede.cpp)
+target_link_libraries(desede_windows PRIVATE bcrypt ncrypt crypt32 advapi32)

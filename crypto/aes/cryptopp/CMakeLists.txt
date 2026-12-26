@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(aes_cryptopp CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(CRYPTOPP REQUIRED IMPORTED_TARGET libcryptopp)
+add_library(aes_cryptopp OBJECT aes_modes.cpp aes_aead.cpp not_aes.cpp)
+target_link_libraries(aes_cryptopp PRIVATE PkgConfig::CRYPTOPP)

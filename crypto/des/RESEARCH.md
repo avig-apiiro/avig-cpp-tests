@@ -196,8 +196,7 @@ native, libgcrypt, Nettle, Apple CommonCrypto. Not implemented: libsodium (no DE
 
 - **CNG** (`bcrypt.h`, `ncrypt.h`), algorithm named by a wide-string constant or pseudo-handle:
   - `BCRYPT_DES_ALGORITHM` = `L"DES"`, `BCRYPT_DESX_ALGORITHM` = `L"DESX"` - passed as `pszAlgId` to
-    `BCryptOpenAlgorithmProvider`. Literal `L"DES"` / `L"DESX"` is also common. CNG compares algorithm ids
-    case-insensitively, but code almost always uses the macro or uppercase literal.
+    `BCryptOpenAlgorithmProvider`. Literal `L"DES"` / `L"DESX"` is also common.
   - NCrypt aliases: `NCRYPT_DES_ALGORITHM` (= `BCRYPT_DES_ALGORITHM`), `NCRYPT_DESX_ALGORITHM`
     (`NCryptCreatePersistedKey`).
   - Pseudo-handles (Windows 10+, passed where a `BCRYPT_ALG_HANDLE` goes, e.g. `BCryptGenerateSymmetricKey`):
@@ -235,8 +234,8 @@ required), so they do not inherit `56`.
 2. **String regexes must anchor the whole name**: `DES` is a prefix of `DES-EDE3-CBC`, `DES-EDE`, `DESX` (DESX is
    in-label, EDE is not) and a substring of `3DES`, `TripleDES`, `PBE-SHA1-3DES`.
 3. **Shared key helpers**: `DES_set_key*`, `DES_set_odd_parity`, `DES_random_key`, `DES_is_weak_key`,
-   `mbedtls_des_key_set_parity/check_*`, `CryptoPP::DES::CorrectKeyParityBits`, `wc_Des_SetKey` is fine (wolfSSL
-   names 3DES `wc_Des3_*`) but nettle `des_fix_parity`/`des_check_parity` are shared.
+   `mbedtls_des_key_set_parity/check_*`, `CryptoPP::DES::CorrectKeyParityBits`, nettle `des_fix_parity`/
+   `des_check_parity`. (wolfSSL `wc_Des_SetKey` is single-DES only; its 3DES API is `wc_Des3_*`.)
 4. **Ambiguous ids whose meaning depends on another argument**: `MBEDTLS_CIPHER_ID_DES` (64 vs 128 bits),
    `PSA_KEY_TYPE_DES` (64/128/192 bits), `NCRYPT_DES_ALGORITHM_GROUP`.
 5. **Non-cipher "des" substrings**: `EVP_CIPHER_get0_description`, `EVP_MD_get0_description`, `DESCRIPTION`,
@@ -301,7 +300,7 @@ Common: `"Language": "CPlusPlus"`, `"Types": ["EncryptionAlgorithm"]`,
   DESX: `^(BCRYPT_DESX_ALGORITHM|NCRYPT_DESX_ALGORITHM|L"DESX")$`. If LIM resolves `L"DES"` to its value `DES`,
   use `^DESX?$`.
 - Pseudo-handles: any argument equal to `^BCRYPT_DESX?_(CBC|ECB|CFB)_ALG_HANDLE$` (anchored; `BCRYPT_3DES_*` must
-  fail) - e.g. on `BCryptGenerateSymmetricKey`, `BCryptEncrypt` is not needed.
+  fail), typically the first argument of `BCryptGenerateSymmetricKey`.
 - CryptoAPI: `CryptGenKey` / `CryptDeriveKey` (Import `wincrypt`, argument index 1): `^CALG_(DES|DESX|CYLINK_MEK)$`.
   `BLOBHEADER::aiKeyAlg = CALG_DES` and `constexpr ALG_ID x = CALG_DES` are assignments, not calls - a stretch unless
   the extractor records identifier references. OID: `^szOID_OIWSEC_des(CBC|ECB)$` or `^1\.3\.14\.3\.2\.[67]$`.
@@ -343,7 +342,7 @@ Header clones used for checking live only in the session scratchpad; nothing was
 - BoringSSL: https://github.com/google/boringssl/blob/main/include/openssl/des.h ,
   https://github.com/google/boringssl/blob/main/include/openssl/cipher.h ,
   https://github.com/google/boringssl/blob/main/crypto/cipher/get_cipher.cc
-- Crypto++: https://github.com/weidai11/cryptopp/blob/master/des.h , https://www.cryptopp.com/wiki/TripleDES
+- Crypto++: https://github.com/weidai11/cryptopp/blob/master/des.h 
 - Botan: https://github.com/randombit/botan/blob/master/src/lib/block/block_cipher.cpp ,
   https://github.com/randombit/botan/blob/master/src/lib/modes/cipher_mode.cpp ,
   https://github.com/randombit/botan/blob/master/src/lib/mac/mac.cpp ,

@@ -14,7 +14,7 @@
 //   DH | explicit_template       | CryptoPP::DH_Domain<CryptoPP::DL_GroupParameters_GFP_DefaultSafePrime> | KeyLength=1024 (template arg names a GF(p) group)
 //   DH | alias_and_auto          | using KeyAgreement = CryptoPP::DH; auto dh = KeyAgreement(rng, 2048)   | KeyLength=2048 (alias resolves to DH)
 //   DH | heap_owned              | std::make_unique<CryptoPP::DH>(rng, kModulusBits)                     | KeyLength=kModulusBits (constexpr 4096)
-//   DH | unqualified_using_ns    | DH (with using namespace CryptoPP)                                    | KeyLength=2048
+//   DH | unqualified_using_ns    | DH (with using namespace CryptoPP) + GenerateRandomWithKeySize(rng, 2048) | KeyLength=2048 (common shape)
 //   DH | unified_dh2             | CryptoPP::DH2 over a CryptoPP::DH domain                              | CryptoFunction=keyagree (DH from the wrapped domain)
 //   DH | mqv                     | CryptoPP::MQV ctor (rng, 2048)                                        | KeyLength=2048 (Java maps MQV to DH)
 //   DH | hmqv                    | CryptoPP::HMQV ctor (rng, 2048)                                       | KeyLength=2048
@@ -112,7 +112,8 @@ using namespace CryptoPP;
 unsigned int unqualified_using_ns()
 {
     AutoSeededRandomPool rng;
-    DH dh(rng, 2048);
+    DH dh;
+    dh.AccessGroupParameters().GenerateRandomWithKeySize(rng, 2048);
     return dh.PublicKeyLength();
 }
 }

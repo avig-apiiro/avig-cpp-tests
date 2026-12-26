@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(salsa20_libgcrypt CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(GCRYPT REQUIRED IMPORTED_TARGET libgcrypt)
+add_library(salsa20_libgcrypt OBJECT salsa20_gcrypt.cpp not_salsa20.cpp)
+target_link_libraries(salsa20_libgcrypt PRIVATE PkgConfig::GCRYPT)

@@ -5,7 +5,6 @@
 //   Botan::Cipher_Mode::create("TripleDES/CBC/PKCS7", ...) | 3DES; "DES/" is a substring, so the regex must anchor at ^
 //   Botan::MessageAuthenticationCode::create("X9.19-MAC") | ANSI retail MAC: DES CBC-MAC plus 2-key 3DES final block (judgement, see RESEARCH.md)
 //   Botan::BlockCipher::create("des")                   | lowercase is rejected by Botan (returns nullptr); not a DES use (judgement)
-//   Botan::TripleDES (Botan 2 class)                    | 3DES
 
 #include <botan/block_cipher.h>
 #include <botan/cipher_mode.h>

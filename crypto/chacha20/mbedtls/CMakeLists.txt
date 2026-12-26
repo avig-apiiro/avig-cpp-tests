@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(chacha20_mbedtls CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(MbedTLS 3.6 REQUIRED)
+add_library(chacha20_mbedtls OBJECT chacha20_mbedtls.cpp not_chacha20.cpp)
+target_link_libraries(chacha20_mbedtls PRIVATE MbedTLS::mbedcrypto MbedTLS::mbedtls)

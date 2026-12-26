@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.20)
+project(shake128_botan CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(BOTAN3 REQUIRED IMPORTED_TARGET botan-3)
+add_library(shake128_botan3 OBJECT shake128_botan3.cpp shake128_botan_ffi.cpp not_shake128.cpp)
+target_link_libraries(shake128_botan3 PRIVATE PkgConfig::BOTAN3)
+# shake128_botan2_legacy.cpp needs Botan 2 (pkg-config botan-2) and C++17; build it separately:
+#   pkg_check_modules(BOTAN2 REQUIRED IMPORTED_TARGET botan-2)
+#   add_library(shake128_botan2 OBJECT shake128_botan2_legacy.cpp)
+#   target_link_libraries(shake128_botan2 PRIVATE PkgConfig::BOTAN2)

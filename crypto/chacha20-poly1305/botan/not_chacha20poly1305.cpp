@@ -2,6 +2,7 @@
 //   (none for ChaCha20-Poly1305)
 // Expected NOT detected:
 //   Botan::StreamCipher::create("ChaCha(20)")           | plain ChaCha20 stream cipher, label "ChaCha20"
+//   Botan::StreamCipher::create("ChaCha20")             | plain ChaCha20 alias; a prefix of "ChaCha20Poly1305", so the argument regex must be anchored
 //   Botan::Cipher_Mode::create("ChaCha(20)", ...)       | Cipher_Mode falls back to a plain stream cipher, label "ChaCha20"
 //   Botan::MessageAuthenticationCode::create("Poly1305") | standalone Poly1305 MAC
 //   Botan::AEAD_Mode::create("AES-256/GCM", ...)        | AES-GCM
@@ -21,6 +22,11 @@
 std::unique_ptr<Botan::StreamCipher> PlainChaCha()
 {
     return Botan::StreamCipher::create_or_throw("ChaCha(20)");
+}
+
+std::unique_ptr<Botan::StreamCipher> PlainChaChaAlias()
+{
+    return Botan::StreamCipher::create("ChaCha20");
 }
 
 std::unique_ptr<Botan::Cipher_Mode> PlainChaChaAsMode()

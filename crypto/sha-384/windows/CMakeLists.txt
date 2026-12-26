@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(sha384_windows CXX)
+set(CMAKE_CXX_STANDARD 20)
+if(NOT WIN32)
+  message(FATAL_ERROR "Windows SDK (wincrypt.h, bcrypt.h, ncrypt.h) required")
+endif()
+add_library(sha384_windows OBJECT sha384_capi.cpp sha384_cng.cpp not_sha384.cpp)
+target_link_libraries(sha384_windows PRIVATE advapi32 crypt32 bcrypt ncrypt)

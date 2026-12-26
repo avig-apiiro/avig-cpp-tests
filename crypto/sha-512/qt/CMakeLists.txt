@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.20)
+project(sha512_qt CXX)
+set(CMAKE_CXX_STANDARD 20)
+# Builds on Qt 5.15 and 6.x; hashInto (6.8+), supportsAlgorithm (6.5+) and Blake2b_512 (6.0+) are #if-guarded.
+find_package(Qt6 COMPONENTS Core Network)
+if(Qt6_FOUND)
+  set(QT_LIBS Qt6::Core Qt6::Network)
+else()
+  find_package(Qt5 5.15 REQUIRED COMPONENTS Core Network)
+  set(QT_LIBS Qt5::Core Qt5::Network)
+endif()
+add_library(sha512_qt OBJECT sha512_qt.cpp not_sha512.cpp)
+target_link_libraries(sha512_qt PRIVATE ${QT_LIBS})

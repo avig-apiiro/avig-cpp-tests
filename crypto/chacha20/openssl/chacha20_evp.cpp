@@ -10,7 +10,7 @@
 //   ChaCha20 | get_by_nid                   | EVP_get_cipherbynid(NID_chacha20)             | KeyLength=256
 //   ChaCha20 | function_pointer_getter      | EVP_chacha20 (address taken, no call)         | KeyLength=256
 //   ChaCha20 | ChaChaStream::ChaChaStream   | EVP_chacha20 (member initializer)             | KeyLength=256
-//   ChaCha20 | kDefaultStreamCipher         | EVP_chacha20 (via #define alias)              | KeyLength=256
+//   ChaCha20 | default_stream_cipher        | EVP_chacha20 (via #define kDefaultStreamCipher; stretch: needs macro expansion) | KeyLength=256
 // Expected NOT detected:
 //   EVP_CIPHER_CTX_new / EVP_EncryptUpdate | generic EVP plumbing, algorithm-agnostic
 

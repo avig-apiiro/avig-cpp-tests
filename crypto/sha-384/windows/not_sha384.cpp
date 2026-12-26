@@ -7,7 +7,7 @@
 //   BCRYPT_SHA3_384_ALG_HANDLE / BCRYPT_HMAC_SHA3_384_ALG_HANDLE | SHA3-384 (Windows 11 24H2+); contains "SHA" and "384"
 //   L"SHA3-384" (BCRYPT_SHA3_384_ALGORITHM in the Windows SDK) | SHA3-384 by name
 //   szOID_RSA_SHA384RSA / szOID_ECDSA_SHA384 compared with SignatureAlgorithm.pszObjId | signature-OID inspection, no hashing
-//   BCRYPT_ECC_CURVE_SECP384R1 / BCRYPT_ECDSA_P384_ALGORITHM / BCRYPT_ECDH_P384_ALGORITHM | the P-384 curve (EC label)
+//   BCRYPT_ECDSA_P384_ALGORITHM / BCRYPT_ECDH_P384_ALGORITHM / BCRYPT_ECC_CURVE_SECP384R1 | the P-384 curve (EC label)
 //   CERT_SHA256_HASH_PROP_ID                    | reads a cached certificate property (no SHA-384 property id exists)
 //   sha384Column / L"sha384" registry value name | identifiers/strings containing "sha384"
 
@@ -71,9 +71,9 @@ BCRYPT_ALG_HANDLE open_ecdsa_p384()
     return alg;
 }
 
-LPCWSTR p384_curve_name()
+LPCWSTR p384_ecdh_name()
 {
-    return BCRYPT_ECC_CURVE_SECP384R1;
+    return BCRYPT_ECDH_P384_ALGORITHM;
 }
 
 std::vector<BYTE> cached_sha256_property(PCCERT_CONTEXT cert)

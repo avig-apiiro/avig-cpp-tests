@@ -11,7 +11,7 @@
 //   DES | des_cbc_mac                  | Botan::MessageAuthenticationCode::create("CBC-MAC(DES)")     | KeyLength=56 CryptoFunction=MAC
 //   DES | LegacyCodec member           | std::unique_ptr<Botan::DES> (member type + std::make_unique<Botan::DES>) | KeyLength=56
 // Expected NOT detected:
-//   Botan::TripleDES / "TripleDES" / "3DES" / "DES-EDE" | 3DES (DESede label), see not_des.cpp
+//   Botan::TripleDES / "TripleDES" / "3DES" / "DES-EDE" | 3DES (DESede label); string forms shown in not_des.cpp
 
 #include <botan/block_cipher.h>
 #include <botan/cipher_mode.h>

@@ -4,7 +4,7 @@
 // Expected NOT detected:
 //   BCryptOpenAlgorithmProvider arg 2 BCRYPT_COMPOSITE_MLKEM_ALGORITHM (L"Composite-ML-KEM") | hybrid -> "Hybrid-ML-KEM"
 //   BCRYPT_COMPOSITE_MLKEM_PARAMETER_SET_768_X25519 (L"768-X25519")                        | hybrid parameter set
-//   BCryptGenerateKeyPair arg 1 BCRYPT_MLDSA_ALG_HANDLE + BCRYPT_MLDSA_PARAMETER_SET_65    | ML-DSA signature
+//   BCryptOpenAlgorithmProvider arg 2 BCRYPT_MLDSA_ALGORITHM + BCRYPT_MLDSA_PARAMETER_SET_65 | ML-DSA signature
 //   BCRYPT_PARAMETER_SET_NAME                                                              | shared property name
 
 #include <windows.h>
@@ -26,8 +26,10 @@ BCRYPT_KEY_HANDLE composite_kem_keygen()
 
 BCRYPT_KEY_HANDLE mldsa_keygen()
 {
+    BCRYPT_ALG_HANDLE alg = nullptr;
     BCRYPT_KEY_HANDLE key = nullptr;
-    if (BCRYPT_SUCCESS(BCryptGenerateKeyPair(BCRYPT_MLDSA_ALG_HANDLE, &key, 0, 0)))
+    if (BCRYPT_SUCCESS(BCryptOpenAlgorithmProvider(&alg, BCRYPT_MLDSA_ALGORITHM, nullptr, 0)) &&
+        BCRYPT_SUCCESS(BCryptGenerateKeyPair(alg, &key, 0, 0)))
     {
         BCryptSetProperty(key, BCRYPT_PARAMETER_SET_NAME, (PUCHAR)BCRYPT_MLDSA_PARAMETER_SET_65,
                           sizeof(BCRYPT_MLDSA_PARAMETER_SET_65), 0);

@@ -31,6 +31,7 @@
 //   EVP_CTRL_GCM_SET_IVLEN / EVP_CTRL_AEAD_GET_TAG | mode-specific ctrl constants, not an algorithm choice
 //   EVP_CIPHER_get_key_length | introspection, no algorithm named
 
+#define OPENSSL_SUPPRESS_DEPRECATED
 #include <openssl/cmac.h>
 #include <openssl/evp.h>
 

@@ -26,7 +26,9 @@ void DefaultSecretBox(Bytes& out, const Bytes& m, const unsigned char* n, const 
 void DefaultBox(Bytes& out, const Bytes& m, const unsigned char* n, const unsigned char* pk, const unsigned char* sk)
 {
     out.resize(m.size() + crypto_box_MACBYTES);
-    crypto_box_easy(out.data(), m.data(), m.size(), n, pk, sk);
+    if (crypto_box_easy(out.data(), m.data(), m.size(), n, pk, sk) != 0) {
+        out.clear();
+    }
 }
 
 void AesGcm(Bytes& out, const Bytes& m, const unsigned char* n, const unsigned char* k)

@@ -1,5 +1,5 @@
-// Botan 3.0 - 3.7 TLS 1.3: Kyber round-3 hybrid groups (removed in 3.8). 3.2 - 3.7 also have
-// HYBRID_X25519_ML_KEM_768 / HYBRID_SECP256R1_ML_KEM_768 (3.6+), so legacy code may mix both.
+// Botan 3.0 - 3.7 TLS 1.3: Kyber round-3 hybrid groups (removed in 3.8). Botan 3.6 and 3.7 also have
+// HYBRID_X25519_ML_KEM_768 / HYBRID_SECP256R1_ML_KEM_768, so code of that era may mix both.
 // Enum (Botan::TLS::Group_Params_Code, via Group_Params): HYBRID_X25519_KYBER_512_R3_CLOUDFLARE,
 // HYBRID_X25519_KYBER_512_R3_OQS, HYBRID_X25519_KYBER_768_R3_OQS, HYBRID_X448_KYBER_768_R3_OQS,
 // HYBRID_SECP256R1_KYBER_512_R3_OQS, HYBRID_SECP256R1_KYBER_768_R3_OQS, HYBRID_SECP384R1_KYBER_768_R3_OQS,

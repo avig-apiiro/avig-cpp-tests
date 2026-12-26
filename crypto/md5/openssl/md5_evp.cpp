@@ -16,8 +16,8 @@
 //   MD5 | md5_by_signature_alias        | EVP_get_digestbyname("RSA-MD5")             | CryptoFunction=digest (stretch; rare)
 //   MD5 | md5_by_nid                    | EVP_get_digestbynid(NID_md5)                | CryptoFunction=digest
 //   MD5 | md5_quick_digest              | EVP_Q_digest(..., "MD5", ...)               | CryptoFunction=digest
-//   MD5 | kMd5Name constant             | "MD5" (constexpr string later passed to EVP_MD_fetch) | CryptoFunction=digest
-//   MD5 | FetchedMd5 unique_ptr         | EVP_MD_fetch(..., "MD5", ...) inside std::unique_ptr | CryptoFunction=digest
+//   MD5 | md5_from_constant (kMd5Name)  | "MD5" (constexpr string later passed to EVP_MD_fetch) | CryptoFunction=digest
+//   MD5 | md5_from_constant (FetchedMd5) | EVP_MD_fetch(..., kMd5Name, ...) inside std::unique_ptr | CryptoFunction=digest
 //   MD5 | md5_getter function pointer   | EVP_md5 (address taken, never called here)  | CryptoFunction=digest
 //   MD5 | certificate_md5_fingerprint   | EVP_md5 (argument of X509_digest)           | CryptoFunction=digest
 //   MD5 | sign_with_md5                 | EVP_md5 (argument of EVP_DigestSignInit)    | CryptoFunction=digest

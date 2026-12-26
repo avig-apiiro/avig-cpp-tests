@@ -7,7 +7,7 @@
 //   BCRYPT_RC2_ALGORITHM / L"RC2"                        | RC2 in CNG
 //   CALG_MD5 / BCRYPT_MD5_ALGORITHM                      | digest
 //   L"TLS_RSA_WITH_RC4_128_SHA" (BCryptAddContextFunction / BCryptRemoveContextFunction) | TLS cipher-suite string
-//   szOID_PKCS_12_pbeWithSHA1And40BitRC2                 | RC2 PBE OID (the RC4 PBE OIDs are positive, see RESEARCH.md)
+//   szOID_PKCS_12_pbeWithSHA1And40BitRC2                 | RC2 PBE OID
 
 #include <windows.h>
 

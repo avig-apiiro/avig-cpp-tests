@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(mlkem_botan CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(BOTAN REQUIRED IMPORTED_TARGET botan-3>=3.6)
+add_library(mlkem_botan OBJECT mlkem_botan.cpp mlkem_botan_ffi.cpp not_mlkem.cpp)
+target_link_libraries(mlkem_botan PRIVATE PkgConfig::BOTAN)

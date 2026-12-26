@@ -21,7 +21,7 @@
 //   SHA-256 | pk_sign_sha256                | mbedtls_pk_sign(..., MBEDTLS_MD_SHA256, ...)  | CryptoFunction=digest
 //   SHA-256 | rsa_pss_sha256_padding        | mbedtls_rsa_set_padding(..., MBEDTLS_RSA_PKCS_V21, MBEDTLS_MD_SHA256) | CryptoFunction=digest
 //   SHA-256 | ecdsa_sign_sha256             | mbedtls_ecdsa_write_signature(..., MBEDTLS_MD_SHA256, ...) | CryptoFunction=digest
-//   SHA-256 | kDigestType (constant)        | constexpr mbedtls_md_type_t kDigestType = MBEDTLS_MD_SHA256 (used in sha256_via_constant) | CryptoFunction=digest
+//   SHA-256 | sha256_via_constant (kDigestType) | constexpr mbedtls_md_type_t kDigestType = MBEDTLS_MD_SHA256 (used in sha256_via_constant) | CryptoFunction=digest
 // Expected NOT detected:
 //   mbedtls_sha256_init / _update / _finish / _free / _clone (alone) | shared by SHA-224; starts()/one-shot decide
 //   mbedtls_md / mbedtls_md_hmac / mbedtls_md_setup / mbedtls_hkdf  | generic; the md_info argument decides
