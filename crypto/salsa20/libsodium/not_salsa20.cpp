@@ -3,12 +3,12 @@
 // Expected EncryptionAlgorithm usages:
 //   (none with label Salsa20)
 // Expected NOT detected:
-//   crypto_secretbox_easy / _open_easy / _detached / _keygen          | XSalsa20-Poly1305 secretbox: an AEAD construction, not the bare stream cipher (no XSalsa20-Poly1305 label exists; see RESEARCH.md decision)
+//   crypto_secretbox_easy / _open_easy / _detached / _keygen          | XSalsa20-Poly1305 secretbox: an AEAD construction, not the bare stream cipher; XSalsa20-Poly1305 label (crypto/xsalsa20-poly1305)
 //   crypto_secretbox_xsalsa20poly1305 / _open / _keygen               | same construction under its explicit name; contains "xsalsa20" as a substring
 //   crypto_secretbox / crypto_secretbox_open (NaCl legacy)            | same construction
-//   crypto_box_easy / crypto_box_beforenm / crypto_box_easy_afternm   | X25519 + XSalsa20-Poly1305 box; other languages label it EC/X25519 only
+//   crypto_box_easy / crypto_box_beforenm / crypto_box_easy_afternm   | X25519 + XSalsa20-Poly1305 box: XSalsa20-Poly1305 + EC (keypair/beforenm EC only), see crypto/xsalsa20-poly1305
 //   crypto_box_curve25519xsalsa20poly1305_keypair / _beforenm         | same, explicit name; contains "xsalsa20"
-//   crypto_box_seal                                                    | sealed box (X25519 + XSalsa20-Poly1305)
+//   crypto_box_seal                                                    | sealed box (X25519 + XSalsa20-Poly1305): XSalsa20-Poly1305 + EC
 //   crypto_pwhash_scryptsalsa208sha256 / _str / _str_verify / _ll     | scrypt password hashing; uses Salsa20/8 internally, a KDF not encryption; contains "salsa208"
 //   crypto_core_salsa20 / crypto_core_salsa2012 / crypto_core_salsa208 | raw Salsa20 core (hash) function, building block, not a cipher use (open decision in RESEARCH.md)
 //   crypto_core_hsalsa20                                               | HSalsa20 subkey derivation core

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(xsalsa20poly1305_libsodium CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SODIUM REQUIRED IMPORTED_TARGET libsodium)
+add_library(xsalsa20poly1305_libsodium OBJECT secretbox_sodium.cpp box_sodium.cpp not_xsalsa20poly1305.cpp)
+target_link_libraries(xsalsa20poly1305_libsodium PRIVATE PkgConfig::SODIUM)

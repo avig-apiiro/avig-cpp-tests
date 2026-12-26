@@ -87,9 +87,11 @@ All named by symbol (C functions, no namespace). Each prefix covers the listed s
   `sodium/crypto_secretbox_xchacha20poly1305`, `sodium/crypto_box_curve25519xchacha20poly1305`. Real code includes
   `<sodium.h>` almost always, which is not specific.
 - Properties: `KeyLength=256` fixed. Variant is in the function name.
-- Decision for the implementer: Node parity covers `aead_*` and `secretstream_*` only. `secretbox_xchacha20poly1305_*`
-  and `box_curve25519xchacha20poly1305_*` are XChaCha20-Poly1305 too (with the secretbox construction, and box adds
-  X25519); the samples list them as expected. Drop them if strict parity with Node is preferred.
+- Decision (owner): `secretbox_xchacha20poly1305_*` and `box_curve25519xchacha20poly1305_*` count as ChaCha20-Poly1305
+  (XChaCha20-Poly1305 with the secretbox construction; box adds X25519). This goes beyond the Node config, which covers
+  `aead_*` and `secretstream_*` only.
+  Key-only box calls (`*_keypair`, `*_seed_keypair`, `*_beforenm`) are EC (X25519) only; the encrypt/decrypt box calls
+  carry both ChaCha20-Poly1305 and EC. This is the same split `xsalsa20-poly1305/` uses for `crypto_box_*`.
 - C++ shapes: function pointer to an `encrypt` (`AeadSealFn seal = &crypto_aead_xchacha20poly1305_ietf_encrypt;`),
   `using StreamState = crypto_secretstream_xchacha20poly1305_state;`.
 

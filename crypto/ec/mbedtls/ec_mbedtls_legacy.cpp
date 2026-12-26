@@ -8,10 +8,10 @@
 //   EC | ecdh_x25519_raw           | mbedtls_ecdh_gen_public / mbedtls_ecdh_compute_shared (+ mbedtls_ecp_group_load MBEDTLS_ECP_DP_CURVE25519) | Curve=CURVE25519 (-> X25519)
 //   EC | ecdh_server_params        | mbedtls_ecdh_make_params / mbedtls_ecdh_read_params | Curve=BP256R1 (-> brainpoolP256r1)
 //   EC | ecdh_from_pk              | mbedtls_ecdh_get_params                             | Curve not visible (pk from caller)
-//   EC | ecdh_only_pk_type         | mbedtls_pk_info_from_type MBEDTLS_PK_ECKEY_DH       | ECDH-only key type; Curve=SECP384R1 via mbedtls_ecp_gen_key
+//   EC | ecdh_only_pk_type         | mbedtls_pk_info_from_type MBEDTLS_PK_ECKEY_DH       | ECDH-only key type; Curve=SECP384R1 via mbedtls_ecp_gen_key (itself an EC keygen usage now)
 //   EC | ecdh_capable              | mbedtls_ecdh_can_do MBEDTLS_ECP_DP_CURVE448         | Curve=CURVE448 (-> X448); capability probe, optional
 // Expected NOT detected:
-//   mbedtls_ecp_group_load / mbedtls_ecp_gen_key alone (see not_ec.cpp) | bare EC key, may back ECDSA
+//   mbedtls_ecp_group_load alone                                        | curve object, no key created (mbedtls_ecp_gen_key IS EC: see ecdsa_mbedtls_legacy.cpp)
 //   mbedtls_ctr_drbg_random / mbedtls_entropy_func                      | RNG plumbing
 
 #include <mbedtls/ctr_drbg.h>

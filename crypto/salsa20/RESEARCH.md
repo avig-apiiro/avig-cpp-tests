@@ -26,9 +26,10 @@ the symbol name, so detection is mostly by symbol, with string names only for Bo
    - The existing Salsa20 config (Python) matches only the bare cipher, not PyNaCl `nacl.secret.SecretBox`.
    - `Python.PyNaClKeyAgreement.json` labels `crypto_box*` only `EC`/`X25519`. Nothing labels its XSalsa20 half.
 
-   No `XSalsa20-Poly1305` label exists, so secretbox use is unreported today. To report it, add a new
-   `XSalsa20-Poly1305` label (the same choice as ChaCha20-Poly1305) rather than widening Salsa20. That is an open
-   decision for the owner. The samples put all secretbox/box symbols in `not_salsa20.cpp`.
+   The owner approved a separate `XSalsa20-Poly1305` label (the same choice as ChaCha20-Poly1305) instead of widening
+   Salsa20. Its research and samples are in [`crypto/xsalsa20-poly1305/`](../xsalsa20-poly1305/RESEARCH.md); box
+   encrypt/decrypt calls get that label plus EC/X25519 there. The samples here keep all secretbox/box symbols in
+   `not_salsa20.cpp`, because they must not get the Salsa20 label.
 2. **scrypt does NOT count.** It is a password KDF that uses the Salsa20/8 core internally. Examples:
    `crypto_pwhash_scryptsalsa208sha256*`, `CryptoPP::Scrypt`, Botan `"Scrypt"`, `GCRY_KDF_SCRYPT`, `EVP_PBE_scrypt`,
    and `"SCRYPT"`. The libsodium name contains `salsa208`, so a substring rule would wrongly match it.
@@ -90,8 +91,9 @@ Facts only, no samples (API names verified against headers):
   `&crypto_stream_salsa20_xor` / `&crypto_stream_salsa2012_xor`. Both are references without a call.
 - Traps:
   - `crypto_secretbox_*` and `crypto_secretbox_xsalsa20poly1305*` (incl. NaCl legacy `crypto_secretbox` /
-    `crypto_secretbox_open`).
-  - `crypto_box_*` and `crypto_box_curve25519xsalsa20poly1305_*`, `crypto_box_seal*`. These contain `xsalsa20`.
+    `crypto_secretbox_open`): `XSalsa20-Poly1305` label (`crypto/xsalsa20-poly1305`).
+  - `crypto_box_*` and `crypto_box_curve25519xsalsa20poly1305_*`, `crypto_box_seal*`. These contain `xsalsa20`
+    (`XSalsa20-Poly1305` + EC for encrypt/decrypt calls, EC only for keypair/beforenm).
   - `crypto_pwhash_scryptsalsa208sha256*` (contains `salsa208`).
   - `crypto_core_salsa20`, `crypto_core_salsa2012`, `crypto_core_salsa208`, `crypto_core_hsalsa20`.
   - `crypto_stream_chacha20*`, `crypto_stream_xchacha20*`.
@@ -219,7 +221,7 @@ Facts only, no samples (API names verified against headers):
 
 ## Cross-library traps (must NOT match Salsa20)
 
-- XSalsa20-Poly1305 secretbox/box (decision 1).
+- XSalsa20-Poly1305 secretbox/box (decision 1): the `XSalsa20-Poly1305` label, see `crypto/xsalsa20-poly1305/`.
 - scrypt everywhere (decision 2), including `crypto_pwhash_scryptsalsa208sha256`, which contains `salsa208`.
 - Core functions: `crypto_core_salsa20*`, `crypto_core_hsalsa20`, `Salsa20_Core`, Botan `salsa_core`/`hsalsa20`,
   `xsalsa20_hsalsa20` (decision 3).

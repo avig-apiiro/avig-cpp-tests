@@ -13,7 +13,8 @@
 //   EC | ffi_ecdh_load             | botan_privkey_load_ecdh "secp256k1" / botan_pubkey_load_ecdh_sec1 | Curve=secp256k1
 // Expected NOT detected:
 //   botan_pk_op_key_agreement_create / botan_pk_op_key_agreement alone (ffi_agree_generic) | key-type agnostic
-//   botan_privkey_create "ECDSA" / "Ed25519" (see not_ec.cpp)                              | signature labels
+//   botan_privkey_create "Ed25519" / "ECGDSA" (see not_ec.cpp)                            | EdDSA / non-ECDSA signature
+//   (botan_privkey_create "ECDSA" and the other ECDSA FFI calls are EC: see ecdsa_botan3.cpp)
 
 #include <botan/ffi.h>
 

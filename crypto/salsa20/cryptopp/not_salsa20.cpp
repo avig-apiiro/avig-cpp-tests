@@ -7,8 +7,8 @@
 //   CryptoPP::Salsa20_Core (cryptopp/salsa.h)                         | raw Salsa20 core permutation, building block (scrypt uses it); open decision in RESEARCH.md
 //   CryptoPP::Salsa20::StaticAlgorithmName() / XSalsa20::IV_LENGTH    | name/size query, no cipher object
 //   CryptoPP::ChaCha::Encryption / CryptoPP::XChaCha20::Encryption    | ChaCha20 family, different algorithm (same "Salsa family" docs)
-//   CryptoPP::NaCl::crypto_secretbox / crypto_secretbox_open          | XSalsa20-Poly1305 AEAD construction (see RESEARCH.md decision)
-//   CryptoPP::NaCl::crypto_box / crypto_box_beforenm / crypto_box_afternm | X25519 + XSalsa20-Poly1305 box
+//   CryptoPP::NaCl::crypto_secretbox / crypto_secretbox_open          | XSalsa20-Poly1305 AEAD construction: XSalsa20-Poly1305 label (crypto/xsalsa20-poly1305)
+//   CryptoPP::NaCl::crypto_box / crypto_box_beforenm / crypto_box_afternm | X25519 + XSalsa20-Poly1305 box: XSalsa20-Poly1305 + EC (keypair/beforenm EC only), see crypto/xsalsa20-poly1305
 //   CryptoPP::NaCl::crypto_core_salsa20 / crypto_core_hsalsa20        | Salsa20 core / HSalsa20 subkey derivation, not encryption
 //   user identifiers salsa20_state / mySalsa20Helper                  | substring only
 

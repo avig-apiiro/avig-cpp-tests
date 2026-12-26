@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.20)
+project(xsalsa20poly1305_cryptopp CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(CRYPTOPP REQUIRED IMPORTED_TARGET libcryptopp)
+add_library(xsalsa20poly1305_cryptopp OBJECT naclite_cryptopp.cpp not_xsalsa20poly1305.cpp)
+target_link_libraries(xsalsa20poly1305_cryptopp PRIVATE PkgConfig::CRYPTOPP)

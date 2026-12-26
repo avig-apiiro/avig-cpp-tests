@@ -10,7 +10,7 @@
 //   ChaCha20-Poly1305 | SecretBoxXOpen      | crypto_secretbox_xchacha20poly1305_open_easy       | KeyLength=256 Variant=XChaCha20-Poly1305
 //   ChaCha20-Poly1305 | SecretBoxXDetached  | crypto_secretbox_xchacha20poly1305_detached        | KeyLength=256
 //   ChaCha20-Poly1305 | SecretBoxXDetached  | crypto_secretbox_xchacha20poly1305_open_detached   | KeyLength=256
-//   ChaCha20-Poly1305 | BoxX                | crypto_box_curve25519xchacha20poly1305_keypair     | KeyLength=256 (also X25519 key agreement)
+//   EC                | BoxX                | crypto_box_curve25519xchacha20poly1305_keypair     | Curve=X25519 (key generation only: EC, not ChaCha20-Poly1305)
 //   ChaCha20-Poly1305 | BoxX                | crypto_box_curve25519xchacha20poly1305_easy        | KeyLength=256 (also X25519 key agreement)
 //   ChaCha20-Poly1305 | BoxXOpen            | crypto_box_curve25519xchacha20poly1305_open_easy   | KeyLength=256
 //   ChaCha20-Poly1305 | SealedBoxX          | crypto_box_curve25519xchacha20poly1305_seal        | KeyLength=256

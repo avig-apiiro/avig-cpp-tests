@@ -1,14 +1,18 @@
-// BoringSSL-only EC key-agreement / HPKE shapes (Chromium, gRPC, Envoy, Android, Cloudflare). BoringSSL ships its own
+// BoringSSL-only EC key-agreement / HPKE / ECDSA shapes (Chromium, gRPC, Envoy, Android, Cloudflare). BoringSSL ships its own
 // <openssl/*.h> under the same include paths, so LIM sees the same imports as OpenSSL; only the symbol names differ.
 // Build against BoringSSL headers (not OpenSSL).
 // Expected EncryptionAlgorithm usages:
 //   EC | x25519_direct             | X25519_keypair                                      | Curve=X25519
 //   EC | x25519_direct             | X25519                                              | Curve=X25519 (the call named exactly "X25519")
 //   EC | x25519_public             | X25519_public_from_private                          | Curve=X25519
-//   EC | ecdh_fips                 | ECDH_compute_key_fips                               | Curve=P-256 (EC_group_p256 + EC_KEY_set_group in same function)
+//   EC | ecdh_fips                 | ECDH_compute_key_fips                               | Curve=P-256 (EC_group_p256 + EC_KEY_set_group in same function; also bare EC keygen)
 //   EC | ecdh_classic              | ECDH_compute_key                                    | Curve=prime256v1 via NID_X9_62_prime256v1
 //   EC | evp_alg_x25519            | EVP_pkey_x25519 (EVP_PKEY_ALG getter) + EVP_PKEY_derive | Curve=X25519
-//   EC | evp_alg_p384_derive       | EVP_pkey_ec_p384 + EVP_PKEY_derive                  | Curve=P-384 (EVP_pkey_ec_p* alone is not EC, it may back ECDSA)
+//   EC | evp_alg_p384_derive       | EVP_pkey_ec_p384                                    | Curve=P-384 CryptoFunction=keygen,keyagree (EVP_pkey_ec_p* is EC on its own)
+//   EC | ecdsa_p256_bssl           | EVP_pkey_ec_p256 (EVP_PKEY_generate_from_alg)       | Curve=P-256 CryptoFunction=keygen
+//   EC | ecdsa_lowlevel_bssl       | EC_KEY_new_by_curve_name NID_secp384r1 / EC_KEY_generate_key | Curve=secp384r1 CryptoFunction=keygen
+//   EC | ecdsa_lowlevel_bssl       | ECDSA_sign / ECDSA_sign_p1363 / ECDSA_do_sign       | Curve=secp384r1 CryptoFunction=sign
+//   EC | ecdsa_lowlevel_bssl       | ECDSA_verify / ECDSA_verify_p1363                   | Curve=secp384r1 CryptoFunction=verify
 //   EC | hpke_x25519_sender        | EVP_hpke_x25519_hkdf_sha256                         | Curve=X25519 CryptoFunction=Encrypt
 //   EC | hpke_p256_recipient_key   | EVP_hpke_p256_hkdf_sha256                           | Curve=P-256
 //   EC | hpke_p384_key             | EVP_hpke_p384_hkdf_sha384                           | Curve=P-384
@@ -21,6 +25,7 @@
 #include <openssl/ec.h>
 #include <openssl/ec_key.h>
 #include <openssl/ecdh.h>
+#include <openssl/ecdsa.h>
 #include <openssl/evp.h>
 #include <openssl/hpke.h>
 #include <openssl/nid.h>
@@ -104,6 +109,27 @@ bool hpke_p256_recipient_key(bssl::ScopedEVP_HPKE_KEY& key) {
 const EVP_HPKE_KEM* hpke_p384_key() {
     auto kem = EVP_hpke_p384_hkdf_sha384();
     return kem;
+}
+
+EVP_PKEY* ecdsa_p256_bssl() {
+    return EVP_PKEY_generate_from_alg(EVP_pkey_ec_p256());
+}
+
+bool ecdsa_lowlevel_bssl(const uint8_t digest[32]) {
+    EC_KEY* key = EC_KEY_new_by_curve_name(NID_secp384r1);
+    EC_KEY_generate_key(key);
+    std::vector<uint8_t> der(ECDSA_size(key));
+    unsigned int der_len = 0;
+    ECDSA_sign(0, digest, 32, der.data(), &der_len, key);
+    bool ok = ECDSA_verify(0, digest, 32, der.data(), der_len, key) == 1;
+    std::vector<uint8_t> raw(ECDSA_size_p1363(key));
+    size_t raw_len = 0;
+    ECDSA_sign_p1363(digest, 32, raw.data(), &raw_len, raw.size(), key);
+    ok = ok && ECDSA_verify_p1363(digest, 32, raw.data(), raw_len, key) == 1;
+    ECDSA_SIG* sig = ECDSA_do_sign(digest, 32, key);
+    ECDSA_SIG_free(sig);
+    EC_KEY_free(key);
+    return ok;
 }
 
 const EVP_HPKE_KEM* not_ec_hpke_xwing() {

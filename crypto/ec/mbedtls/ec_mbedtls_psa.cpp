@@ -3,7 +3,8 @@
 // The curve is split in two: the family macro inside PSA_KEY_TYPE_ECC_KEY_PAIR(...) / PSA_KEY_TYPE_ECC_PUBLIC_KEY(...)
 // and the bit size from psa_set_key_bits: SECP_R1 + 256/384/521 = P-256/P-384/P-521; SECP_K1 + 256 = secp256k1;
 // BRAINPOOL_P_R1 + 256/384/512 = brainpoolP*r1; MONTGOMERY + 255 = X25519 (255, not 256), MONTGOMERY + 448 = X448.
-// PSA_KEY_TYPE_ECC_KEY_PAIR alone is NOT EC encryption (the same key type backs PSA_ALG_ECDSA); require PSA_ALG_ECDH.
+// Under the Go/.NET scope a non-Edwards PSA_KEY_TYPE_ECC_KEY_PAIR / _PUBLIC_KEY is EC on its own too (ECDSA and bare EC
+// keygen are EC, see ecdsa_mbedtls_psa.cpp); in the functions below it is the same usage as PSA_ALG_ECDH, not a second one.
 // Expected EncryptionAlgorithm usages:
 //   EC | psa_ecdh_p256_raw         | psa_raw_key_agreement PSA_ALG_ECDH (+ psa_set_key_algorithm PSA_ALG_ECDH) | Curve=SECP_R1/256 (-> P-256)
 //   EC | psa_x25519_hkdf           | PSA_ALG_KEY_AGREEMENT(PSA_ALG_ECDH, PSA_ALG_HKDF(...)) + psa_key_derivation_key_agreement | Curve=MONTGOMERY/255 (-> X25519)

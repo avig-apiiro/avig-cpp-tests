@@ -1,24 +1,27 @@
-// OpenSSL 3.x EVP: ECDH over NIST / SEC / Brainpool curves. Here EC is NOT named by the derive call
+// OpenSSL 3.x EVP: ECDH over NIST / SEC / Brainpool curves. EC is NOT named by the derive call
 // (EVP_PKEY_derive is the same call for DH, ECDH, X25519, X448). It is named by:
 //   (a) ECDH-only symbols: EVP_PKEY_CTX_set_ecdh_cofactor_mode, EVP_PKEY_CTX_set_ecdh_kdf_type / _md / _outlen /
 //       set0_ecdh_kdf_ukm, EVP_PKEY_ECDH_KDF_X9_63, OSSL_EXCHANGE_PARAM_EC_ECDH_COFACTOR_MODE, EVP_KEYEXCH_fetch "ECDH";
-//   (b) a key-agreement call (EVP_PKEY_derive*) in the same function as an EC key-type marker: EVP_PKEY_EC,
-//       "EC" (aliases "id-ecPublicKey", "1.2.840.10045.2.1", case-insensitive), EVP_EC_gen(curve),
-//       EVP_PKEY_CTX_set_ec_paramgen_curve_nid(NID_...), or a curve name given to EVP_PKEY_CTX_set_group_name /
-//       OSSL_PKEY_PARAM_GROUP_NAME. Bare EC key generation without a derive is NOT EC (see not_ec.cpp).
+//   (b) an EC key-type marker, which is an EC usage on its own under the Go/.NET scope (ECDSA and bare EC keygen are EC
+//       too, see ecdsa_openssl.cpp): EVP_PKEY_EC or "EC" (aliases "id-ecPublicKey", "1.2.840.10045.2.1",
+//       case-insensitive) as the key-type argument of a keygen/ctx call, EVP_EC_gen(curve),
+//       EVP_PKEY_CTX_set_ec_paramgen_curve_nid(NID_...), or an EC curve name given to EVP_PKEY_CTX_set_group_name /
+//       OSSL_PKEY_PARAM_GROUP_NAME. The derive in the same function only adds CryptoFunction=keyagree;
+//   (c) the one case that still needs a same-function gate: a derive whose only EC evidence is a type test on a caller
+//       key (EVP_PKEY_is_a(key, "EC"), EVP_PKEY_get_base_id(key) == EVP_PKEY_EC). The type test alone is not a usage.
 // Curve names: NIST names are matched case-sensitively ("P-256", "P-384", "P-521", "P-224", "P-192", "K-283", "B-283"
 // ...); short names case-insensitively ("prime256v1", "secp384r1", "secp521r1", "secp256k1", "brainpoolP256r1"...).
 // Expected EncryptionAlgorithm usages:
-//   EC | ecdh_quick_p256           | EVP_EC_gen "P-256" + EVP_PKEY_derive               | Curve=P-256 (EVP_EC_gen is a macro for EVP_PKEY_Q_keygen(.., "EC", curve))
-//   EC | ecdh_q_keygen_secp384r1   | EVP_PKEY_Q_keygen "EC" "secp384r1" + EVP_PKEY_derive | Curve=secp384r1 (-> P-384)
-//   EC | ecdh_paramgen_nid         | EVP_PKEY_CTX_new_id EVP_PKEY_EC + set_ec_paramgen_curve_nid NID_X9_62_prime256v1 + derive | Curve=prime256v1 (-> P-256)
-//   EC | ecdh_from_name_group      | EVP_PKEY_CTX_new_from_name "EC" + EVP_PKEY_CTX_set_group_name "brainpoolP256r1" + derive | Curve=brainpoolP256r1
-//   EC | ecdh_params_group         | EVP_PKEY_CTX_new_from_name "EC" + OSSL_PKEY_PARAM_GROUP_NAME "secp256k1" + derive | Curve=secp256k1
+//   EC | ecdh_quick_p256           | EVP_EC_gen "P-256"                                  | Curve=P-256 CryptoFunction=keygen,keyagree (EVP_EC_gen is a macro for EVP_PKEY_Q_keygen(.., "EC", curve))
+//   EC | ecdh_q_keygen_secp384r1   | EVP_PKEY_Q_keygen "EC" "secp384r1"                  | Curve=secp384r1 (-> P-384) CryptoFunction=keygen,keyagree
+//   EC | ecdh_paramgen_nid         | EVP_PKEY_CTX_new_id EVP_PKEY_EC + set_ec_paramgen_curve_nid NID_X9_62_prime256v1 | Curve=prime256v1 (-> P-256) CryptoFunction=keygen,keyagree
+//   EC | ecdh_from_name_group      | EVP_PKEY_CTX_new_from_name "EC" + EVP_PKEY_CTX_set_group_name "brainpoolP256r1" | Curve=brainpoolP256r1 CryptoFunction=keygen,keyagree
+//   EC | ecdh_params_group         | EVP_PKEY_CTX_new_from_name "EC" + OSSL_PKEY_PARAM_GROUP_NAME "secp256k1" | Curve=secp256k1 CryptoFunction=keygen,keyagree
 //   EC | ecdh_cofactor_x963        | EVP_PKEY_CTX_set_ecdh_cofactor_mode / set_ecdh_kdf_type EVP_PKEY_ECDH_KDF_X9_63 / set_ecdh_kdf_md | ECDH-only symbols; Curve from the peer key (not visible)
 //   EC | ecdh_cofactor_param       | OSSL_EXCHANGE_PARAM_EC_ECDH_COFACTOR_MODE ("ecdh-cofactor-mode") | ECDH-only param name
 //   EC | ecdh_fetch_exchange       | EVP_KEYEXCH_fetch "ECDH"                           | -
-//   EC | EcdhParty::EcdhParty      | EVP_PKEY_Q_keygen "EC" kCurve="P-521" (static constexpr) + derive in agree() | Curve=P-521 (member function split: keygen and derive in different methods)
-//   EC | ecdh_with_is_a            | EVP_PKEY_is_a(key, "EC") + EVP_PKEY_derive         | Curve not visible (key from caller)
+//   EC | EcdhParty::EcdhParty      | EVP_PKEY_Q_keygen "EC" kCurve="P-521" (static constexpr) | Curve=P-521 CryptoFunction=keygen (no longer depends on the derive in agree())
+//   EC | ecdh_with_is_a            | EVP_PKEY_is_a(key, "EC") + EVP_PKEY_derive         | Curve not visible (key from caller); gated case (c)
 // Expected NOT detected:
 //   EVP_PKEY_derive with a key loaded from PEM and no EC marker (derive_unknown_key) | key type not visible statically
 //   EVP_PKEY_CTX_new_from_pkey                                                        | key-type agnostic

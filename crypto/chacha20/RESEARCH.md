@@ -184,11 +184,13 @@ No samples; API names verified against headers.
   `StaticAlgorithmName()`).
 - User identifiers that contain the substring (`chacha20_state`, `my_chacha20_helper`).
 
-## Open decision for the implementer
+## Decision: ChaCha8/ChaCha12 stay under the ChaCha20 label
 
-Reduced-round ChaCha8/ChaCha12 (Crypto++ `Name::Rounds()` 8/12, Botan `"ChaCha(8)"`/`"ChaCha(12)"`/`ChaCha(8)`).
-The Node config counts `chacha8`/`chacha12` under the ChaCha20 label; the samples mark them as ChaCha20 for parity
-with a `Rounds=` note. There is no `Rounds` property in LIM today.
+Reduced-round ChaCha8/ChaCha12 (Crypto++ `Name::Rounds()` 8/12, Botan `"ChaCha(8)"`/`"ChaCha(12)"`/`ChaCha(8)`)
+are labelled ChaCha20, as in the Node config. The owner's rule was to split them only if their strength differs, and in
+LIM it does not: `CryptoStrengthDeriver` puts `chacha20` in `Family.Symmetric`, where strength comes only from the key
+length (256 bits for every round count). Cryptographically the best published attacks reach 7 rounds, so ChaCha8 has a
+thinner margin but no known break. The samples carry a `Rounds=` note; there is no `Rounds` property in LIM today.
 
 ## Suggested detection rules (sketch, not a config)
 

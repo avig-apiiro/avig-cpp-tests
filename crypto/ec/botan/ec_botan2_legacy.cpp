@@ -6,13 +6,15 @@
 //   EC | curve25519_botan2         | Botan::Curve25519_PrivateKey                        | Curve=X25519
 //   EC | x25519_typedef_botan2     | Botan::X25519_PrivateKey (typedef)                  | Curve=X25519
 //   EC | ecies_botan2              | Botan::ECIES_System_Params + Botan::ECIES_Encryptor | Curve=secp256r1 CryptoFunction=Encrypt
+//   EC | ecdsa_botan2              | Botan::ECDSA_PrivateKey                             | Curve=secp256r1 CryptoFunction=keygen,sign (PK_Signer "EMSA1(SHA-256)" is generic)
 // Expected NOT detected:
-//   Botan::PK_Key_Agreement alone | key-type agnostic
+//   Botan::PK_Key_Agreement / Botan::PK_Signer alone | key-type agnostic
 
 #include <botan/auto_rng.h>
 #include <botan/curve25519.h>
 #include <botan/ec_group.h>
 #include <botan/ecdh.h>
+#include <botan/ecdsa.h>
 #include <botan/ecies.h>
 #include <botan/pubkey.h>
 
@@ -46,4 +48,11 @@ std::vector<uint8_t> ecies_botan2(const Botan::PointGFp& recipient, const std::v
     encryptor.set_other_key(recipient);
     encryptor.set_initialization_vector(Botan::InitializationVector(rng, 16));
     return encryptor.encrypt(msg, rng);
+}
+
+std::vector<uint8_t> ecdsa_botan2(const std::vector<uint8_t>& msg) {
+    Botan::AutoSeeded_RNG rng;
+    Botan::ECDSA_PrivateKey key(rng, Botan::EC_Group("secp256r1"));
+    Botan::PK_Signer signer(key, rng, "EMSA1(SHA-256)");
+    return signer.sign_message(msg, rng);
 }

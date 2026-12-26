@@ -2,20 +2,18 @@
 // Expected EncryptionAlgorithm usages:
 //   (none)
 // Expected NOT detected:
-//   Botan::ECDSA_PrivateKey + PK_Signer "SHA-256" (ecdsa)            | ECDSA -> DigitalSignature "Elliptic Curve" (same EC_Group::from_name curve call!)
-//   Botan::create_private_key "ECDSA" / "ECGDSA" / "ECKCDSA"        | EC signature schemes -> DigitalSignature
+//   Botan::create_private_key "ECGDSA" / "ECKCDSA"                  | EC signatures that are not ECDSA: no LIM label in any language; out of the Go/.NET scope (decide with SM2)
 //   Botan::Ed25519_PrivateKey / Botan::Ed448_PrivateKey / create_private_key "Ed25519" | EdDSA -> DigitalSignature "Edwards-curve"
 //   Botan::create_private_key "SM2" / "SM2_Enc"                     | SM2 has no LIM label today (decision for later)
 //   Botan::DH_PrivateKey + DL_Group "modp/ietf/2048"                | finite-field DH -> DH label
 //   Botan::create_private_key "ML-KEM" "ML-KEM-768"                 | ML-KEM label
-//   Botan::EC_Group::from_name "secp256r1" alone (curve_bits)       | curve object with no scheme
+//   Botan::EC_Group::from_name "secp256r1" alone (curve_bits)       | curve object, no key created
 //   Botan::TLS::Group_Params::X25519 (TLS policy)                   | TLS group -> TlsGroups property (not sampled: needs botan/tls_algos)
 
 #include <botan/auto_rng.h>
 #include <botan/dh.h>
 #include <botan/dl_group.h>
 #include <botan/ec_group.h>
-#include <botan/ecdsa.h>
 #include <botan/ed25519.h>
 #include <botan/ed448.h>
 #include <botan/pk_algs.h>
@@ -25,15 +23,7 @@
 #include <span>
 #include <vector>
 
-std::vector<uint8_t> ecdsa(std::span<const uint8_t> msg) {
-    Botan::AutoSeeded_RNG rng;
-    Botan::ECDSA_PrivateKey key(rng, Botan::EC_Group::from_name("secp256r1"));
-    Botan::PK_Signer signer(key, rng, "SHA-256");
-    return signer.sign_message(msg, rng);
-}
-
 void other_signatures(Botan::RandomNumberGenerator& rng) {
-    auto a = Botan::create_private_key("ECDSA", rng, "secp384r1");
     auto b = Botan::create_private_key("ECGDSA", rng);
     auto c = Botan::create_private_key("ECKCDSA", rng);
     auto d = Botan::create_private_key("Ed25519", rng);

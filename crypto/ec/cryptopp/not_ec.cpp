@@ -2,12 +2,11 @@
 // Expected EncryptionAlgorithm usages:
 //   (none)
 // Expected NOT detected:
-//   ECDSA<ECP, SHA256>::Signer / ::Verifier (ecdsa)   | ECDSA -> DigitalSignature "Elliptic Curve"; ECDSA's PrivateKey::Initialize(rng, ASN1::secp256r1()) is a curve choice but not EC encryption
-//   ECDSA_RFC6979<ECP, SHA256> / ECNR<ECP> / ECGDSA<ECP, SHA256> | other EC signature schemes -> DigitalSignature
+//   ECNR<ECP> / ECGDSA<ECP, SHA256>                    | EC signatures that are not ECDSA: no LIM label in any language; out of the Go/.NET scope (decide with SM2)
 //   ed25519::Signer / ed25519Signer / ed25519Verifier  | Ed25519 -> DigitalSignature "Edwards-curve"
 //   CryptoPP::DH (finite-field)                        | DH label - "DH" is a substring of "ECDH"; match the whole template name
 //   DLIES<>                                            | discrete-log IES over a prime field, not EC
-//   DL_GroupParameters_EC<ECP> + ECP::Multiply (raw)   | generic curve arithmetic with no named scheme
+//   DL_GroupParameters_EC<ECP> + ECP::Multiply (raw)   | curve parameters + point arithmetic; no key is created (DL_PrivateKey_EC is EC, see ecdsa_cryptopp.cpp)
 //   CryptoPP::ASN1::secp256r1() alone                  | curve OID used for something else (cert parsing)
 
 #include <cryptopp/dh.h>
@@ -22,25 +21,9 @@
 
 using namespace CryptoPP;
 
-size_t ecdsa(const std::string& msg) {
-    AutoSeededRandomPool rng;
-    ECDSA<ECP, SHA256>::PrivateKey priv;
-    priv.Initialize(rng, ASN1::secp256r1());
-    ECDSA<ECP, SHA256>::Signer signer(priv);
-    SecByteBlock sig(signer.MaxSignatureLength());
-    const size_t len = signer.SignMessage(rng, reinterpret_cast<const byte*>(msg.data()), msg.size(), sig);
-    ECDSA<ECP, SHA256>::PublicKey pub;
-    priv.MakePublicKey(pub);
-    ECDSA<ECP, SHA256>::Verifier verifier(pub);
-    verifier.VerifyMessage(reinterpret_cast<const byte*>(msg.data()), msg.size(), sig, len);
-    return len;
-}
-
 void other_ec_signatures() {
-    ECDSA_RFC6979<ECP, SHA256>::Signer deterministic;
     ECNR<ECP>::Signer nyberg_rueppel;
     ECGDSA<ECP, SHA256>::Signer german;
-    (void)deterministic;
     (void)nyberg_rueppel;
     (void)german;
 }

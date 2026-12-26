@@ -10,9 +10,11 @@
 //   EC | ecdh_cofactor_flag        | EC_KEY_set_flags EC_FLAG_COFACTOR_ECDH              | ECDH-only flag; Curve=secp521r1 via EC_curve_nist2nid("P-521")
 //   EC | ecdh_legacy_evp_assign    | EVP_PKEY_assign_EC_KEY + EVP_PKEY_derive            | Curve=secp256k1 (NID via OBJ_sn2nid("secp256k1"))
 //   EC | ComputeFn                 | ECDH_compute_key as a function pointer value        | identifier reference, no call
+//   Each function above except ecdh_x963_kdf and ComputeFn also creates the key with EC_KEY_new_by_curve_name / EC_KEY_set_group +
+//   EC_KEY_generate_key. Those are EC usages on their own now (bare EC keygen, see ecdsa_openssl.cpp); in these functions they are
+//   the same usage as the ECDH call (CryptoFunction=keygen,keyagree), not a second one.
 // Expected NOT detected:
-//   EC_KEY_generate_key / EC_KEY_new_by_curve_name alone (see not_ec.cpp)  | bare EC key; may back ECDSA
-//   EC_POINT_mul (raw point arithmetic)                                    | generic EC math, not a named scheme
+//   EC_GROUP_new_by_curve_name alone / EC_POINT_mul (raw point arithmetic, see not_ec.cpp) | curve object, no EC key created
 
 #define OPENSSL_SUPPRESS_DEPRECATED 1
 #include <openssl/ec.h>

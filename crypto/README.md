@@ -20,6 +20,7 @@ rule sketches, what was compile-checked) and one sample directory per library. E
 | RSA | `rsa/` | BLAKE3 | `blake3/` |
 | EC | `ec/` | ML-KEM | `ml-kem/` |
 | DH | `dh/` | Hybrid-ML-KEM | `hybrid-ml-kem/` |
+| XSalsa20-Poly1305 (NaCl secretbox/box) | `xsalsa20-poly1305/` | | |
 
 ## Engine capabilities the C++ extractor needs (found across several labels)
 
@@ -36,11 +37,18 @@ rule sketches, what was compile-checked) and one sample directory per library. E
 - Matching inside `#ifdef` blocks (`OPENSSL_NO_RC5` and similar guards around legacy ciphers).
 - Include gating by library directory, not the exact header: C headers arrive indirectly (`openssl/ssl.h`, `sodium.h`).
 
+## Decisions
+
+- ChaCha8/ChaCha12 stay under ChaCha20: LIM derives symmetric strength from key length only, so splitting changes nothing.
+- libsodium `secretbox_xchacha20poly1305_*` / `box_curve25519xchacha20poly1305_*` count as ChaCha20-Poly1305.
+- NaCl/libsodium secretbox and box get the new `XSalsa20-Poly1305` label (`xsalsa20-poly1305/` lists the LIM-side
+  registration it needs). Box encrypt/decrypt calls carry both the AEAD label and EC; keypair/beforenm calls are EC only
+  (same split for the xchacha box in `chacha20-poly1305/`).
+- EC follows Go/.NET: ECDSA keygen/sign/verify, ECDH, bare EC keygen, X25519/X448. EdDSA is not EC.
+- C++ uses the `DESede` label, not .NET's `TripleDES`.
+
 ## Open decisions for the owner
 
-- ChaCha8/ChaCha12 under the ChaCha20 label (samples count them, as Node does).
-- libsodium `secretbox_xchacha20poly1305_*` / `box_curve25519xchacha20poly1305_*` as ChaCha20-Poly1305 (samples count them; Node does not).
-- XSalsa20-Poly1305 secretbox: not Salsa20 in the samples; would need a new label.
-- CAST-256 under CAST with `ParameterSet=CAST-256`.
+- CAST-256 under CAST with `ParameterSet=CAST-256`, or a separate label.
+- A C++ DigitalSignature "Elliptic Curve" config for ECDSA, as Go/.NET have alongside their EC config (follow-up).
 - Pure ML-KEM TLS group strings (`"MLKEM768"`): `ml-kem/` treats them as TLS `TlsGroups`, not the ML-KEM label.
-- EC scope follows the newer configs (ECDH/X25519/X448/ECIES/HPKE); ECDSA/EdDSA are negatives, unlike Go/.NET.
