@@ -46,9 +46,8 @@ rule sketches, what was compile-checked) and one sample directory per library. E
   (same split for the xchacha box in `chacha20-poly1305/`).
 - EC follows Go/.NET: ECDSA keygen/sign/verify, ECDH, bare EC keygen, X25519/X448. EdDSA is not EC.
 - C++ uses the `DESede` label, not .NET's `TripleDES`.
+- CAST-256 uses the `CAST` label, with `ParameterSet=CAST-256` where the call names the variant.
+- ECDSA also gets a C++ DigitalSignature "Elliptic Curve" usage, as Go and Python do (see `ec/RESEARCH.md`).
+- A pure ML-KEM name (`"MLKEM768"`) is ML-KEM unless there is proof of TLS: it is a direct argument of a TLS group setter,
+  or the symbol is TLS-only (`SSL_GROUP_MLKEM*`, `WOLFSSL_ML_KEM_*`, Botan `TLS::Group_Params`). See `ml-kem/RESEARCH.md`.
 
-## Open decisions for the owner
-
-- CAST-256 under CAST with `ParameterSet=CAST-256`, or a separate label.
-- A C++ DigitalSignature "Elliptic Curve" config for ECDSA, as Go/.NET have alongside their EC config (follow-up).
-- Pure ML-KEM TLS group strings (`"MLKEM768"`): `ml-kem/` treats them as TLS `TlsGroups`, not the ML-KEM label.

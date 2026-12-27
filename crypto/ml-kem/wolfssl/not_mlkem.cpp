@@ -4,7 +4,7 @@
 // Expected NOT detected:
 //   wc_MlDsaKey_Init / wc_MlDsaKey_SetParams(WC_ML_DSA_65) / wc_MlDsaKey_MakeKey | ML-DSA signature ("MlDsa" vs "MlKem")
 //   wolfSSL_UseKeyShare arg 2 WOLFSSL_X25519MLKEM768          | TLS hybrid group -> TLS configs / "Hybrid-ML-KEM"
-//   wolfSSL_UseKeyShare arg 2 WOLFSSL_ML_KEM_768              | TLS group (pure ML-KEM) -> TLS configs (TlsGroups); OPEN decision, see RESEARCH.md "TLS groups"
+//   wolfSSL_UseKeyShare arg 2 WOLFSSL_ML_KEM_768              | TLS group (pure ML-KEM) -> TLS configs (TlsGroups) (TLS-only symbol = proof of TLS), see RESEARCH.md "TLS groups"
 //   wolfSSL_CTX_set_groups {WOLFSSL_X25519MLKEM768, WOLFSSL_ML_KEM_768} | TLS group ids -> TLS configs
 //   (with OPENSSL_EXTRA, wolfSSL_CTX_set1_groups_list also takes "X25519MLKEM768" / "ML_KEM_768" / "MLKEM768")
 

@@ -7,7 +7,7 @@
 //   EVP_PKEY_CTX_new_from_name arg 2 "SecP384r1MLKEM1024"  | hybrid KEM -> "Hybrid-ML-KEM"
 //   EVP_KEM_fetch arg 2 "X448MLKEM1024"                    | hybrid KEM -> "Hybrid-ML-KEM"
 //   SSL_CTX_set1_groups_list "X25519MLKEM768:X25519"      | TLS group list -> TLS configs (TlsGroups), hybrid
-//   SSL_CTX_set1_groups_list "MLKEM768"                    | TLS group (pure ML-KEM) -> TLS configs (TlsGroups); OPEN decision, see RESEARCH.md "TLS groups"
+//   SSL_CTX_set1_groups_list "MLKEM768"                    | TLS group setter argument = proof of TLS -> TLS configs (TlsGroups), see RESEARCH.md "TLS groups"
 //   EVP_PKEY_Q_keygen arg 3 "ML-DSA-65"                    | ML-DSA signature (FIPS 204), not a KEM
 //   EVP_PKEY_CTX_new_from_name arg 2 "SLH-DSA-SHA2-128s"  | SLH-DSA signature
 //   EVP_PKEY_CTX_set_kem_op arg 2 "RSASVE"                 | RSA-KEM through the same generic encapsulate API

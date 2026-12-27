@@ -16,6 +16,7 @@
 //   ML-KEM | seeded_keygen           | OSSL_PKEY_PARAM_ML_KEM_SEED                       | (ML-KEM-only param name "seed"; optional signal)
 //   ML-KEM | kConstAlg keygen        | EVP_PKEY_Q_keygen arg 3 kKemName (constexpr "ML-KEM-768") | ParameterSet=ML-KEM-768 (needs constant resolution)
 //   ML-KEM | unique_ptr_keygen       | EVP_PKEY_CTX_new_from_name arg 2 "MLKEM768" inside std::unique_ptr | ParameterSet=ML-KEM-768 CryptoFunction=keygen
+//   ML-KEM | kPreferredKem           | "MLKEM768" constant, not an argument of a TLS group setter | ParameterSet=ML-KEM-768 (no proof of TLS -> ML-KEM)
 // Expected NOT detected:
 //   EVP_PKEY_keygen_init / EVP_PKEY_generate / EVP_PKEY_keygen | generic, also RSA/EC/X25519/hybrid keygen
 //   dynamic_name: "ML-KEM-" + std::to_string(level) | runtime-built name, not statically resolvable
@@ -140,4 +141,11 @@ EVP_PKEY* dynamic_name(int level)
 {
     const std::string name = "ML-KEM-" + std::to_string(level);
     return EVP_PKEY_Q_keygen(nullptr, nullptr, name.c_str());
+}
+
+const char* const kPreferredKem = "MLKEM768";
+
+const char* preferred_kem_name()
+{
+    return kPreferredKem;
 }

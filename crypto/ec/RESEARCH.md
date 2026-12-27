@@ -67,6 +67,13 @@ the samples list the values a C++ `CryptoFunction` enhancer would give.
    same-function gate only when the only EC evidence is a type test on a key from the caller
    (`EVP_PKEY_is_a(k, "EC")`, `EVP_PKEY_get_base_id(k) == EVP_PKEY_EC`); see `ecdh_with_is_a`.
 
+## Decision: ECDSA also gets a DigitalSignature usage
+
+Owner decision: same as Go and Python. Every ECDSA keygen/sign/verify call that matches EC here also gets a second usage
+from a separate C++ config with `"Types": ["DigitalSignature"]` and `AdditionalProperties.algorithm = "Elliptic Curve"`
+(precedent: `Go.EcdsaSignature.json`, `Python.EcdsaSignature.json`). ECDH, X25519/X448 and bare EC keygen with no
+ECDSA signal stay EC only. EdDSA stays out of both (it is DigitalSignature "Edwards-curve" elsewhere).
+
 ## Libraries chosen
 
 | Library | Version checked | Headers (as LIM sees them) | Why chosen |

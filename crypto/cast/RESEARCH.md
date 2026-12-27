@@ -11,7 +11,7 @@ and PKCS#11. CAST-256 (RFC 2612, also called **CAST6**) is a different cipher of
 (`Crypto.Cipher.CAST` / `Cryptodome.Cipher.CAST` import + `CAST.new`, label `"algorithm": "CAST"`, no properties).
 No other language (Java/Go/Rust/.NET/Node) detects CAST. Suggested mapping: every CAST-128/CAST5 shape and every CAST-256
 shape maps to `"algorithm": "CAST"`. To distinguish CAST-256, add `"ParameterSet": "CAST-256"` in a separate config, as
-the ML-KEM configs do (ML-KEM uses a per-variant config with `ParameterSet`). That choice is up to the implementing agent.
+the ML-KEM configs do (ML-KEM uses a per-variant config with `ParameterSet`). Owner decision below.
 Properties to extract when the code states them: mode, padding, `KeyLength` (always a runtime argument or a library
 constant, never part of the symbol name).
 
@@ -34,6 +34,12 @@ How C++ code names CAST, by library:
   and its alias `"CAST5"`; libgcrypt `gcry_cipher_map_name("CAST5")`.
 - By an enum constant passed to a cipher-agnostic function: libgcrypt `GCRY_CIPHER_CAST5`; CommonCrypto `kCCAlgorithmCAST`;
   OpenSSL `NID_cast5_cbc`; PKCS#11 `CKM_CAST5_CBC`.
+
+## Decision: CAST-256 uses the CAST label
+
+Owner decision: every CAST-128/CAST5 and CAST-256 shape uses `"algorithm": "CAST"`, as Python does. Add
+`"ParameterSet": "CAST-256"` only where the call names the variant (Crypto++ `CAST256`, Botan 2 `CAST_256` / `"CAST-256"`).
+No new label and no LIM registration change.
 
 ## Libraries chosen
 

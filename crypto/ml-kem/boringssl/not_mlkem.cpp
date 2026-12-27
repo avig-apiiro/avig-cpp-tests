@@ -6,7 +6,7 @@
 //   EVP_PKEY_XWING                                 | hybrid key id -> "Hybrid-ML-KEM"
 //   SSL_GROUP_X25519_MLKEM768 (SSL_CTX_set1_group_ids) | TLS hybrid group -> TLS configs / "Hybrid-ML-KEM"
 //   SSL_CTX_set1_groups_list "X25519MLKEM768:MLKEM1024" | TLS group names -> TLS configs, not EncryptionAlgorithm
-//   SSL_GROUP_MLKEM1024                            | TLS group id (pure ML-KEM) -> TLS configs (TlsGroups); OPEN decision, see RESEARCH.md "TLS groups"
+//   SSL_GROUP_MLKEM1024                            | TLS group id (pure ML-KEM) -> TLS configs (TlsGroups) (TLS-only symbol = proof of TLS), see RESEARCH.md "TLS groups"
 //   MLDSA65_generate_key / MLDSA65_private_key      | ML-DSA signature, "MLDSA" vs "MLKEM"
 //   EVP_pkey_ml_dsa_65                             | ML-DSA signature key
 //   EVP_kem_dhkem_x25519_hkdf_sha256               | classic DHKEM (EC label, not ML-KEM)

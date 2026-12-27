@@ -242,17 +242,25 @@ Considered, not sampled (identifiers verified against upstream headers unless ma
 7. **Kyber-90s** (Botan `Kyber*_90s`, `"Kyber-768-90s-r3"`): the AES/SHA-2 variant of round-3 Kyber, deprecated. No
    other language has it. I list it as ML-KEM with the level (it is still Kyber); dropping it is also defensible.
 
-### TLS groups (open decision)
+### TLS groups (owner decision)
 
-Pure ML-KEM TLS groups exist in every TLS library: OpenSSL `"MLKEM512|768|1024"` in `SSL_CTX_set1_groups_list`,
+Pure ML-KEM TLS group names exist in every TLS library: OpenSSL `"MLKEM512|768|1024"` in `SSL_CTX_set1_groups_list`,
 BoringSSL `SSL_GROUP_MLKEM1024` / `"MLKEM1024"`, AWS-LC `SSL_GROUP_MLKEM512|768|1024`, Botan
 `Group_Params::ML_KEM_512|768|1024`, wolfSSL `WOLFSSL_ML_KEM_512|768|1024` / `"ML_KEM_768"` / `"MLKEM768"`.
-Today no language config labels a pure ML-KEM TLS group as `"algorithm": "ML-KEM"`: TLS groups are captured as a
-`TlsGroups` property by the TLS configs (`Go.TlsGroupsEnhancer.json`, `OpenSslTlsNames.cs` already lists `MLKEM768`).
-But the Java/Kotlin/Scala `HybridKeyExchange.json` configs DO label hybrid TLS groups (`SSLParameters.setNamedGroups
-("X25519MLKEM768")`) as `Hybrid-ML-KEM`, and the sibling `hybrid-ml-kem` research marks pure ML-KEM groups as "ML-KEM
-label". My samples list pure groups as not-detected for ML-KEM with this note; whoever implements both labels should
-pick one rule for C++ and apply it to both.
+
+Rule: a pure ML-KEM name is **not** the ML-KEM label only when there is proof it configures TLS; otherwise it is ML-KEM.
+Proof of TLS is either:
+- the string or constant is a direct argument of a TLS group setter: `SSL_CTX_set1_groups_list`, `SSL_set1_groups_list`,
+  `SSL_CTX_set1_groups`, `SSL_set1_groups`, `SSL_CONF_cmd(cctx, "Groups", ...)`, `wolfSSL_CTX_set1_groups_list`,
+  `wolfSSL_set1_groups_list`, `wolfSSL_CTX_set_groups`, `wolfSSL_set_groups`, `wolfSSL_UseKeyShare`; or
+- the symbol itself is TLS-only: BoringSSL/AWS-LC `SSL_GROUP_MLKEM*`, wolfSSL `WOLFSSL_ML_KEM_*`, Botan
+  `TLS::Group_Params::ML_KEM_*`.
+
+Anything else that is an exact ML-KEM name (anchored regex, so `"ML-KEM-768 handshake"` still does not match) is ML-KEM
+with its `ParameterSet`, e.g. a `"MLKEM768"` constant whose consumer is not visible at the literal. A string stored in a
+variable and passed to a TLS setter later has no proof at the literal; TLS is preferred if the engine resolves the
+variable in the same function, ML-KEM is tolerable. TLS-proven groups stay with the TLS configs (`TlsGroups`).
+Hybrid groups keep the existing Java/Kotlin/Scala precedent (`Hybrid-ML-KEM`, see `hybrid-ml-kem/`).
 
 ## Suggested detection rules (sketch, not a config)
 
