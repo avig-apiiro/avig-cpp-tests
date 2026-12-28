@@ -64,6 +64,7 @@ class FileServiceImpl : public brpcdemo::FileService {
 public:
     void GetFile(google::protobuf::RpcController* cntl_base, const FileRequest* request, FileResponse* response,
                  google::protobuf::Closure* done) override {
+	int x = 3;
         brpc::ClosureGuard done_guard(done);
         auto* cntl = static_cast<brpc::Controller*>(cntl_base);
         response->set_content("contents of " + cntl->http_request().unresolved_path());
